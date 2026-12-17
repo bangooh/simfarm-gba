@@ -12,9 +12,9 @@ The title screen displays `V 0.9.1` in the lower-left corner. The GBA header, ti
 
 ## Save and gameplay notes
 
-QUIT → YES highlights the active slot and asks before overwriting. SAVE AS prefers a free slot. New saves receive a sequence number shared across all slots. If R104 slots share a sequence number, their relative age cannot be recovered. In this case check the farm name and date before loading.
+QUIT → YES highlights the active slot and asks before overwriting. SAVE AS prefers a free slot. The game numbers new saves in chronological order across all three slots. If R104 slots share a sequence number, their relative age cannot be recovered. In this case check the farm name and date before loading.
 
-Two labels intentionally depart from the DOS presentation. LOAN PAYMENTS includes principal repayments and leaves the expense and profit calculations unchanged. The thermometer rounds (°F − 32) × 5/9 to the nearest degree Celsius. Disaster stars indicate active events. The thunder effect plays at 17/32 of its original amplitude. See [test results](tests/results105.txt) and [playtest notes](tests/playtest105/REGRESSION.md).
+Two labels intentionally depart from the DOS presentation. LOAN PAYMENTS includes principal repayments and leaves the expense and profit calculations unchanged. The thermometer rounds (°F − 32) × 5/9 to the nearest degree Celsius. Disaster stars indicate active events. Thunder plays at 17/32 of its original amplitude and the rooster at half amplitude. See [earlier test results](tests/results105.txt) and [playtest notes](tests/playtest105/REGRESSION.md).
 
 The reference build was verified on macOS ARM64. Windows, interactive GUI use, cartridge save retention and audio on physical GBA hardware are pending tests. Map navigation reuses cached tiles. Entering a map or advancing the date can still cause a pause.
 
