@@ -8,6 +8,8 @@ import subprocess
 import sys
 import threading
 
+from src.version import ROM_NAME, VERSION
+
 try:
     import tkinter as tk
     from tkinter import filedialog, font, messagebox, ttk
@@ -192,7 +194,7 @@ class Builder:
 
     def translate(self, language):
         self.language = language
-        self.root.title(self.text("title") + "  ·  0.9.0")
+        self.root.title(self.text("title") + f"  ·  {VERSION}")
         for widget, key in self.labels:
             widget.configure(text=self.text(key))
         self.state.configure(text=self.text(self.status))
@@ -217,7 +219,7 @@ class Builder:
     def save_as(self):
         path = filedialog.asksaveasfilename(
             parent=self.root, title=self.text("save"), defaultextension=".gba",
-            filetypes=[("GBA", "*.gba")], initialfile="SimFarm-0.9.0-R117.gba", confirmoverwrite=False,
+            filetypes=[("GBA", "*.gba")], initialfile=ROM_NAME, confirmoverwrite=False,
         )
         if path:
             self.paths["target"].set(path)

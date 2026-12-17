@@ -1,5 +1,6 @@
 """Convert the two supplied planar DOS title cards to 4:3 GBA Mode 4 images."""
 from read import files
+from version import stamp_version
 import struct
 from PIL import Image
 
@@ -14,6 +15,8 @@ def emit(f, name, stem):
  pic.paste(a.convert('RGB').resize((212,159),Image.Resampling.LANCZOS),(14,0))
  a=pic.quantize(256,dither=Image.Dither.NONE)
  palette=[(r>>3)|((g>>3)<<5)|((b>>3)<<10) for r,g,b in struct.iter_unpack('BBB',bytes(a.getpalette()).ljust(768,b'\0'))]
+ if name == 'logo':
+  stamp_version(a, palette)
  for suffix,array in [('Palette',palette),('Pixels',struct.unpack('<19200H',a.tobytes()))]:
   print('static const unsigned short '+name+suffix+'[] __attribute__((aligned(4)))={'+','.join(map(str,array))+'};',file=f)
 with open('titledata.h','w',encoding='ascii') as f:

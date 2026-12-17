@@ -69,3 +69,37 @@ class BuilderTest(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn(path.name, build.GENERATED)
                 self.assertIn(path.suffix, {".h", ".c", ".s", ".ld", ".py"})
+
+    def test_release_identifiers(self):
+        from src.version import VERSION, ROM_HEADER, ROM_NAME
+        self.assertRegex(VERSION, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(ROM_HEADER[:12].rstrip(b"\0"), ("SIMFARM" + VERSION).encode("ascii"))
+        self.assertEqual(ROM_HEADER[12:], b"BSF600\x96")
+        self.assertEqual(ROM_NAME, "SimFarm-" + VERSION + ".gba")
+        with redirect_stdout(StringIO()) as text, self.assertRaises(SystemExit) as exit_info:
+            build.main(["--version"])
+        self.assertEqual(exit_info.exception.code, 0)
+        self.assertEqual(text.getvalue().strip(), "SimFarm GBA " + VERSION)
+
+    def test_title_version_bounds(self):
+        from src.version import VERSION, stamp_version
+
+        class Surface:
+            height = 160
+
+            def __init__(self):
+                self.cells = {}
+
+            def getpixel(self, point):
+                return self.cells.get(point, 0)
+
+            def putpixel(self, point, color):
+                self.cells[point] = color
+
+        image = Surface()
+        stamp_version(image, [321, 0, 0x7fff])
+        white = {point for point, color in image.cells.items() if color == 2}
+        x, y = zip(*white)
+        self.assertEqual((min(x), min(y), max(y)), (2, 154, 158))
+        self.assertEqual(max(x), 6 + sum(2 if c == "." else 4 for c in VERSION))
+        self.assertEqual(set(image.cells), white | {(x + 1, y + 1) for x, y in white})
