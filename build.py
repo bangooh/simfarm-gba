@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a native 0.9.0 GBA cartridge from a local English SimFarm DOS installation."""
+"""Build a native GBA cartridge from a local English SimFarm DOS installation."""
 import argparse
 from hashlib import sha256
 import os
@@ -11,10 +11,10 @@ import tempfile
 
 import dos_input
 import toolchain
+from src.version import ROM_HEADER, ROM_NAME, VERSION
 
 ROOT = Path(__file__).resolve().parent
-ROM_NAME = "SimFarm-0.9.0-R117.gba"
-ROM_SHA = "0afe1de6bffab40d053d75353dacd3a8b9b203f910599c9edde15b76529ddc8c"
+ROM_SHA = "ee8968115f8e2d183e73e70ed25593d1e4b84e0c1c2dee997ae16e0bfc049a5e"
 ROM_SIZE = 12051284
 GENERATED = {"regiondata93.h", "climate93.h", "audio.h", "db.h", "frames74.h", "content54.h", "titledata.h", "rom.h",
              "flightdata.h", "townart.h", "worlddata.h", "crop_files90.h"}
@@ -54,14 +54,14 @@ def verify(data, modified=False):
     if not 192 < len(data) <= 32*1024*1024 or len(data) % 4:
         raise ValueError("Invalid cartridge size or alignment.")
     if (sha256(data[4:160]).hexdigest() != toolchain.HEADER_SHA
-            or data[160:179] != b"SIMFARM0.9.0BSF600\x96"
+            or data[160:179] != ROM_HEADER
             or (sum(data[160:190])+25) & 255 or b"FLASH1M_V103" not in data):
         raise ValueError("Invalid GBA header, checksum or Flash signature.")
     digest = sha256(data).hexdigest()
     if digest != ROM_SHA or len(data) != ROM_SIZE:
         if not modified:
-            raise ValueError(f"ROM differs from 0.9.0. Expected {ROM_SHA}, got {digest}. No output written.")
-        print("Warning: modified build, not a verified 0.9.0 image.", flush=True)
+            raise ValueError(f"ROM differs from {VERSION}. Expected {ROM_SHA}, got {digest}. No output written.")
+        print(f"Warning: modified build, not a verified {VERSION} image.", flush=True)
     return digest
 
 
@@ -70,7 +70,7 @@ def build(args):
     out = args.output.expanduser().absolute()
     if not args.check_only:
         check_destination(out)
-    with tempfile.TemporaryDirectory(prefix="simfarm-0.9.0-") as temp:
+    with tempfile.TemporaryDirectory(prefix=f"simfarm-{VERSION}-") as temp:
         work = Path(temp).resolve()
         step(1, "Checking the local DOS data")
         dos_input.normalize(source, work/"dos.zip")
@@ -168,7 +168,7 @@ def build(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", action="version", version="SimFarm GBA 0.9.0")
+    parser.add_argument("--version", action="version", version=f"SimFarm GBA {VERSION}")
     parser.add_argument("source", type=Path, help="English DOS ZIP or game folder")
     parser.add_argument("-o", "--output", type=Path, default=Path(ROM_NAME), help="new .gba output path")
     parser.add_argument("--check-only", action="store_true", help="validate DOS files offline, without building")

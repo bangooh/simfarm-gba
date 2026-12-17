@@ -44,7 +44,7 @@ static void balance105(void){
  DATA[3]=param[G(crop)][0];DATA[4]=DATA[12]=0;
  collect(I,-1);
  assert(!contracts(crop)&&F.cash==47903&&BOOK81.gains==3230&&!BOOK81.losses);
- puts("0.9.0: DOS balance totals, crop duster purchase and sale, open contract and realized gain OK");
+ puts("DOS balance totals, crop duster purchase and sale, open contract and realized gain OK");
 }
 static void examine96(void){
  init();N=0;mode=MAP;homeField();render();

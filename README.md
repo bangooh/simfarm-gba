@@ -1,4 +1,4 @@
-# SimFarm GBA · 0.9.0 R117
+# SimFarm GBA · 0.9.1
 
 [한국어 사용법](README.ko.md) · [External tools and notices](NOTICE.md)
 
@@ -6,11 +6,15 @@ Build a native Game Boy Advance cartridge image from your own English DOS copy o
 
 **Bring your own game ZIP or installation folder.** The repository excludes the DOS game, extracted assets, saves, prebuilt executables and finished ROMs.
 
-## Changes in 0.9.0
+## Changes in 0.9.1
 
-QUIT → YES highlights the active slot and asks before overwriting. SAVE AS prefers a free slot. 0.9.0 orders new saves across all slots. If R104 slots share a sequence number, their relative age cannot be recovered. In this case check the farm name and date before loading.
+The title screen displays `V 0.9.1` in the lower-left corner. The GBA header, title screen, command-line builder and graphical builder now use the same version number. Gameplay and the S102 save format are unchanged.
 
-Two labels intentionally depart from the DOS presentation. LOAN PAYMENTS includes principal repayments and leaves the expense and profit calculations unchanged. The thermometer rounds (°F − 32) × 5/9 to the nearest degree Celsius. Disaster stars indicate active events. The thunder effect plays at 17/32 of its original amplitude. See [test results](tests/results105.txt) and [playtest notes](tests/playtest105/REGRESSION.md).
+## Save and gameplay notes
+
+QUIT → YES highlights the active slot and asks before overwriting. SAVE AS prefers a free slot. The game numbers new saves in chronological order across all three slots. If R104 slots share a sequence number, their relative age cannot be recovered. In this case check the farm name and date before loading.
+
+Two labels intentionally depart from the DOS presentation. LOAN PAYMENTS includes principal repayments and leaves the expense and profit calculations unchanged. The thermometer rounds (°F − 32) × 5/9 to the nearest degree Celsius. Disaster stars indicate active events. Thunder plays at 17/32 of its original amplitude and the rooster at half amplitude. See [earlier test results](tests/results105.txt) and [playtest notes](tests/playtest105/REGRESSION.md).
 
 The reference build was verified on macOS ARM64. Windows, interactive GUI use, cartridge save retention and audio on physical GBA hardware are pending tests. Map navigation reuses cached tiles. Entering a map or advancing the date can still cause a pause.
 
@@ -62,7 +66,7 @@ On macOS the host audio renderer uses Clang when available. You may need the App
 In the examples below, replace `python` with `.venv/bin/python` on macOS or Linux and `.\.venv\Scripts\python.exe` on Windows. Choose a new output name. The builder protects existing ROMs and matching `.sav` files.
 
 ~~~sh
-python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R117.gba"
+python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.1.gba"
 ~~~
 
 If the game is in a folder or you keep the tools elsewhere, you can specify their paths directly.
@@ -89,13 +93,13 @@ The builder checks each required file by size and SHA-256. The supported English
 
 Use a single installation. Filenames are case-insensitive and the ZIP can have an enclosing folder. Extra files and personal saves are ignored. Modified or mixed installations fail validation. ZIPs must be unencrypted, stored or deflated and at most 32 MiB. Both input types have a limit of 8,192 entries.
 
-The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.0 reference of **12,051,284 bytes** and this SHA-256 digest.
+The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.1 reference of **12,051,284 bytes** and this SHA-256 digest.
 
 ~~~text
-0afe1de6bffab40d053d75353dacd3a8b9b203f910599c9edde15b76529ddc8c
+ee8968115f8e2d183e73e70ed25593d1e4b84e0c1c2dee997ae16e0bfc049a5e
 ~~~
 
-Use **128 KiB Flash**. 0.9.0 keeps the S102 format introduced in R102. Choose **START → FILE → LOAD GAME** to load a farm saved with 0.9.0.
+Use **128 KiB Flash**. 0.9.1 keeps the S102 format introduced in R102. Choose **START → FILE → LOAD GAME** to load a farm saved with 0.9.0.
 
 ## Development
 
@@ -105,7 +109,7 @@ python -B -m unittest discover -s tests -v
 
 Set `SIMFARM_TEST_INPUT` to your own ZIP or game directory to enable the optional input integration test. The other tests use synthetic files. The `src/` directory contains the engine, linker script and asset converters. The top-level `dos_input.py` and `toolchain.py` validate game files and local tools.
 
-This is an unofficial project. Keep game data and generated files out of commits. The 0.9.0 reference build was tested on macOS ARM64 with Python 3.9.6, Pillow 11.3.0, Zig 0.15.2 and Apple Clang 17. Native Windows builds and interactive GUI use remain unverified.
+This is an unofficial project. Keep game data and generated files out of commits. The 0.9.1 reference build was tested on macOS ARM64 with Python 3.9.6, Pillow 11.3.0, Zig 0.15.2 and Apple Clang 17. Native Windows builds and interactive GUI use remain unverified.
 
 
 ## Map and menu controls
@@ -131,7 +135,7 @@ Save and load keys now occupy the last two rows inside the wooden frame.
 
 Press once per intro card. Move on the US map with the D-pad, press A for the menu or B to return to the map. The eight yellow squares use the original farms. The other 170 locations generate terrain with the selected climate. In DESIGN, press GENERATE after changing river or lake settings, then choose PLAY!.
 
-0.9.0 reads and writes only S102 saves. Keep your old ROM and save together. Use a separate copy when testing an existing save. Each of the three slots stores one active farm. The fourth Flash page protects against interrupted writes.
+0.9.1 reads and writes only S102 saves. Keep your old ROM and save together. Use a separate copy when testing an existing save. Each of the three slots stores one active farm. The fourth Flash page protects against interrupted writes.
 
 Terrain generation, pathfinding, long-term economics and real hardware timing still need comparison. New farms start in April of the RTC year, or 2026 without a readable clock. The eight scenarios start in 1993.
 

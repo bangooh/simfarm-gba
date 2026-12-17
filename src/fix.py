@@ -1,4 +1,5 @@
 from pathlib import Path
+from version import ROM_HEADER
 p=Path('field.gba')
 d=bytearray(p.read_bytes())
 # Zig's ELF objcopy may fill an IWRAM overlay with zeroes. Copy its
@@ -22,7 +23,7 @@ assert found
 logo=Path('header.bin').read_bytes()
 assert len(logo)==156
 d[4:160]=logo
-d[160:179]=b'SIMFARM0.9.0BSF600\x96'
+d[160:179]=ROM_HEADER
 d[189]=(-sum(d[160:189])-25)&255
 p.write_bytes(d)
 assert len(d)<=32*1024*1024

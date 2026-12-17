@@ -88,6 +88,8 @@
 !/tests/sim103town.c
 !/tests/sim103town.py
 !/tests/terrain102map.c
+!/tests/schedule_keys107.h
+!/tests/test_examine106.py
 !/tests/test_builder.py
 !/tests/test_dos_input.py
 !/tests/test_units.py
