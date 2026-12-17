@@ -1,0 +1,37 @@
+SimFarm GBA R105 source beta    2026-12-17
+ROM    11,967,908 bytes    Flash 128 KiB    S102
+SHA-256    fec3e694199ab2fb4dc320be684318227035fa7ebece1680fceebf02435c2554
+
+The reference and offline builds matched byte for byte on macOS ARM64.
+36 input files verified. Python tests 17/17, including 161 thermometer values.
+Clang with UndefinedBehaviorSanitizer passed all 25 host suites.
+Sound checks covered 25,600 mixer cases, 8 song loops, 24 unscaled effects,
+the scaled thunder clip, and 33 zero-padded boundaries. The input replay
+covered 43 SCEN0 runs with 288 pointer presses.
+A fresh mGBA save took 27 frames, quick save 27, and reload after reboot 35.
+These figures describe the tested scenario only.
+
+Playtest findings in R104 order
+01  Canceling placement preserves the running speed.
+02  Quit targets the active slot, prompts on overwrite, and orders new saves globally.
+03  Buying a $6,000 plane raises machinery assets from $17,300 to $23,300.
+04  Opening one grape futures contract leaves net assets at $705,776.
+05  A short A tap during MAP redraw confirms the intended destination once.
+06  The toolbar and lower hints no longer hide the outer terrain rows.
+07  Schedule selection follows the next valid week and reports rejected actions.
+08  Invalid outdoor machinery placements show BLOCKED without spending cash.
+09  Only active disasters show a star.
+10  Preview and paved road match on all 64 pixels of the middle tile.
+11  Thunder amplitude is 17/32. The other 24 VOC waveforms are unchanged.
+12  Movement focus is distinct from layer selection on OVERHEAD.
+13  Quit shows slot checking while the list is loading.
+14  Canceling LOAD GAME preserves the previous region selection.
+15  Save and load notices time out so the weather returns.
+16  LOAN PAYMENTS includes principal. An immediate $1,000 round trip
+    showed $1,000 in payments, zero expenses and zero profit or loss.
+17  70 F and 55 F display as 21 C and 13 C.
+
+See playtest105/comparison.csv for the 26 automated mGBA checks on items
+1, 2, 3, 4, 7, 8, 10 and 14. The other items were checked separately with
+emulator captures, input traces, sound samples or unit tests.
+Hardware timing, cartridge persistence and full DOS parity remain unverified.
