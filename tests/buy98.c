@@ -11,7 +11,7 @@ static void editWindow98(void){
  assert(mode==PAUSE&&win==7);
  action(1);assert(mode==MAP&&ui&&!sheet&&!blueprint);
  assert(tx==x&&ty==y&&X==ox&&Y==oy);
- action(512);assert(mode==EDITBAR);
+ action(2);assert(mode==EDITBAR);
  action(8);assert(mode==PAUSE&&win==7&&!drop);
  action(1);assert(mode==MAP&&ui&&!tool&&!target);
  action(8);action(64);

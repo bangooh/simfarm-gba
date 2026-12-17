@@ -72,3 +72,39 @@ def write_notices(out, exe, files):
         raise ValueError("Unexpected DOS notice or caption data")
     for key, value in labels.items():
         print(f"#define DOS_{key} {json.dumps(value)}", file=out)
+
+
+def examine_rows(data):
+    """Decode the fixed DOS ITEMTEXT records used by the EXAMINE window."""
+    import textwrap
+    lines = data.decode('cp437').splitlines()
+    result = []
+    # Bridge follows the longer crop records. The eighth line is padding.
+    for start in [*range(0, 704, 8), 1026]:
+        parts = [s.rstrip('@ ').replace('`', '').upper() for s in lines[start:start+7]]
+        # Some full-width titles put the ~~ delimiter on the next line.
+        # Food Processor has only a blank separator, and Rocks has no padding.
+        title = parts[0].rstrip('~ ')
+        body = []
+        for line in parts[1:]:
+            if line.strip('~ ') or body:
+                body.append(line)
+        rows = [title]
+        if body:
+            rows.append('')
+            paragraph = []
+            for line in body + ['']:
+                if not line or line.endswith('~'):
+                    if line:
+                        paragraph.append(line.rstrip('~'))
+                    rows.extend(textwrap.wrap(' '.join(' '.join(paragraph).split()), 17))
+                    paragraph = []
+                    if not line:
+                        rows.append('')
+                else:
+                    paragraph.append(line)
+            while not rows[-1]:
+                rows.pop()
+        assert len(rows) <= 10 and all(len(s) <= 27 for s in rows), (start, rows)
+        result.append(rows + [''] * (10-len(rows)))
+    return result

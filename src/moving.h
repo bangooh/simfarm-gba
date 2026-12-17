@@ -33,15 +33,15 @@ static int canHandle54(int b,int j){
 static int moveCargo54(void){
  int b=hitDepot(),j=b<0?-1:cell54(b);
  if(!held54){
+  int s=stationAt(tx,ty);
+  if(s>=0){held54=401+s;return 1;}
   if(b>=0){
    if(j>=0&&canHandle54(b,j))held54=1+b*12+j;
    else alert=13;
    return 1;
   }
   int q=lotAt54(1);if(q>=0){held54=501+q;return 1;}
-  int s=stationAt(tx,ty);
-  if(s<0)return 0;
-  held54=401+s;return 1;
+  return 0;
  }
  if(owner(tx/8*12+ty/8)!=1){alert=13;return 1;}
  if(held54>=501){
@@ -50,7 +50,7 @@ static int moveCargo54(void){
   LOT54(q)=LOT54(u);QUALITY54(q)=QUALITY54(u);LOT54(u)=QUALITY54(u)=0;
  }else if(held54>=401){
   if(!ground(tx*96+ty)||kind(tx*96+ty)||(!tx&&!ty)){alert=13;return 1;}
-  Supply*r=H.feeders+held54-401;r->x=tx;r->ytype=(r->ytype&128)+ty;
+  Supply*r=&H.feeders[held54-401];r->x=tx;r->ytype=(r->ytype&128)+ty;
  }else{
   int k=held54-1,a=k/12,u=k%12,id=bin54(a,u)-1;
   if(b<0||!canHandle54(a,u)){alert=13;return 1;}

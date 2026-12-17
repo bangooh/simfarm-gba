@@ -4,18 +4,17 @@
 #define HOSTCHECK
 #include "main.c"
 #include <assert.h>
+#include "schedule_keys107.h"
 #include <stdio.h>
 
 static void open103(void){
  init();assert(mode==MAP&&hitField()==I);
- action(1);assert(mode==FIELD&&NOW==week&&NOW==29&&!PLAN&&!DEAL);
+ action(1);action(128);assert(mode==FIELD&&NOW==week&&NOW==29&&!PLAN&&!DEAL);
 }
 static void tool103(int index){
  assert(!actions72);
- action(128);
- for(int n=0;n<index;n++)action(128);
- assert(actions72==TOOLS101&&cmd72==index);
- action(1);
+ focus107(index);
+ action(1);assert(armed111==index);action(128);if(index==4)action(1);
 }
 static void contract103(void){
  for(int state103=0;state103<10;state103++){
@@ -33,7 +32,7 @@ static void contract103(void){
  }
  for(int dir=0;dir<2;dir++){
   open103();action(dir?256:512);tool103(5);
-  assert(actions72==TOOLS101&&!DEAL);action(2);
+  assert(actions72==CONTRACT101&&!DEAL);action(2);
   if(!dir){action(1);assert(!actions72&&!PLAN);}
  }
  open103();tool103(5);DATA[1]=5;action(1);assert(!DEAL);
@@ -43,20 +42,20 @@ static void overwrite103(void){
  open103();int start=NOW;
  int before[12];for(int j=0;j<12;j++)before[j]=codeAt(start+j);
  // Book a later crop, then replace the calendar from an earlier week.
- action(16);action(16);action(1);action(16);action(1);
+ action(256);action(256);action(1);action(16);action(1);
  assert(PW72(PLAN)==start+8);
- action(32);action(1);action(128);action(1);
+ action(512);action(1);action(128);action(1);
  assert(PW72(PLAN)==start+4&&!LATER(I)[0]);
  for(int j=0;j<4;j++)assert(codeAt(start+j)==before[j]);
  assert(codeAt(start+4)==832+pick);
  // A subsequent booking must keep the prefix, and B must be a no-op.
  int first=PLAN;
- action(16);action(1);action(1);
+ action(256);action(1);action(1);
  assert(PLAN==first&&PW72(LATER(I)[0])==start+8);
  int second=LATER(I)[0];
- action(32);action(1);action(128);action(2);
+ action(512);action(1);action(128);action(2);
  assert(PLAN==first&&LATER(I)[0]==second);
- action(256);tool103(4);
+ action(16);tool103(4);
  assert(PLAN==first&&LATER(I)[0]==(((start+5)<<4)|CUT72)&&!LATER(I)[1]);
  for(int t=start+5;t<240;t++)assert(codeAt(t)==209);
 }

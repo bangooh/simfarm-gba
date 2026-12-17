@@ -104,7 +104,9 @@ with open('audio.bin','wb') as out,open('audio.h','w') as h:
     b=files[name+'.voc'];assert b[26]==1 and not b[31]
     pcm=b[32:30+int.from_bytes(b[27:30],'little')]
     rate=round(16.777216*(256-b[30]))
-    if name=='thunder':
+    if name=='rooster':
+     data=bytes(round((q-128)/2)&255 for q in pcm)
+    elif name=='thunder':
      # In the opening farm, thunder was 20.6 dB above AMAIN on GBA
      # versus 15.2 dB on DOS/SB Pro. Trim 5.5 dB around unsigned silence.
      data=bytes(round((q-128)*17/32)&255 for q in pcm)

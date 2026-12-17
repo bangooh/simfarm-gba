@@ -56,7 +56,7 @@ static void inspectTile(void){
  int animal=animalAt(tx,ty),j=(!target&&animal>=0)?-1:hitField();
  if(j>=0){
   I=j;week=NOW;cursor=0;if(target){target=0;alert=requestCare103(I,popupPick+1)?18:17;return;}
-  pick=actions72=cmd72=fieldTool72=0;mode=FIELD;
+  pick=armed111=fieldTool72=0;actions72=TOOLS101;cmd72=2;mode=FIELD;
   target=0;return;
  }
  if(target){alert=11;return;}
@@ -82,6 +82,8 @@ static void inspectTile(void){
  else if(car>=0){static const u8 ids[]={40,42,44,50,52,54,72,72},photos[]={34,35,36,37,38,39,40,40};int type=TYPE(car)&7;inspectId72=ids[type];pic72=photos[type];}
  else if(s>=0)inspectId72=H.feeders[s].ytype&128?81:79;
  else if(parcelIndex(tx,ty)==HOMESITE&&inside(tx,ty,8*(tx/8)+1,8*(ty/8)+1,3,3)){inspectId72=12;pic72=67;}
+ else if((unsigned)(switchTile(p)-188)<4)inspectId72=80;
+ else if((unsigned)(switchTile(p)-122)<4)inspectId72=56;
  else if(t==172||bridgeAt(p))inspectId72=88;
  else if(w==4)inspectId72=flooded(p)?84:83;
  else if(w==3)inspectId72=3;
@@ -100,20 +102,21 @@ static void mapKey(int k,int d){
  if((k&10)||(!delivery&&!blueprint))repeatBuy72=0;
  if(JOBS.vote){townKey(k,d?d:(k&16?1:k&32?-1:0));return;}
  if(JOBS.loanLost&&!lossDismiss){if(k&1)title90=2;if(k&2)lossDismiss=1;return;}
+ if(k&256){running=wrap(running+1,5);elapsed=0;return;}
  if(engineering){engineeringKey(k,d);return;}
  if(delivery){deliveryKey(k,d);return;}
  if(blueprint){placeKey(k,d);return;}
  if(k&8){tool=drag=target=0;desktop();return;}
- if(k&512){tool=drag=0;pauseOrigin=0;mode=EDITBAR;editPick=1;target=0;return;}
- if(k&2){if(drag)drag=0;else if(tool)tool=0;else if(target)target=0;else{editClosed102=1;desktop();win=7;sound=FX_CLICK;}return;}
+ if(k&2){if(drag)drag=0;else if(tool)tool=0;else if(target)target=0;else{mode=EDITBAR;editPick=1;sound=FX_CLICK;}return;}
  seek(tx+!!(k&16)-!!(k&32),ty+d);
- if(k&1){if(tool)buildKey();else inspectTile();}
+ if(k&1){if(tool)buildKey();else if(target||!toggleValve106())inspectTile();}
 }
 // Select the pointer by the active tool, never the last menu highlight.
 static int editCursor101(void){
  if(mode!=MAP||jet.screen)return 0;
  if(target)return 3;
  if(delivery==BUY_STORE101)return 4;
+ if(delivery==7&&held54)return 5; // DOS closed hand while choosing a destination
  if(delivery>=7)return 1;
  if(tool||blueprint||engineering||delivery)return 2;
  return 0;

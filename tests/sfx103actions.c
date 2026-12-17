@@ -32,7 +32,7 @@ static void windows103(void){
  desktop103(1);expect(128,FX_CLICK);action(1);
  assert(assetList&&saleFocus97);expect(128,FX_CLICK);
  u32 money0=F.cash;expect(1,FX_CLICK);assert(F.cash>money0);
- action(2);expect(128,FX_CLICK);action(1);
+ action(32);expect(128,FX_CLICK);action(1);
  assert(sellHerd&&saleFocus97);money0=F.cash;expect(1,FX_CLICK);assert(F.cash>money0);
 }
 static void placement103(void){

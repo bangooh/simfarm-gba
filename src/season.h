@@ -92,20 +92,17 @@ static int harvestSlot105(void){
 }
 static void schedulePicker101(void){
  clear(19,1);
- for(int x=15;x<29;x++)view[9*32+x]=880;
  if(actions72==HARVEST102){
   int fixed=param[G(CROP)][1],canSet=!fixed&&harvestSlot105();
-  text(15,9,fixed?"FIXED WEEK":week<=NOW?"FUTURE WK":
+  text(0,19,fixed?"FIXED WEEK":week<=NOW?"FUTURE WK":
                !canSet?"NO HARVEST":alert==5?"PLAN FULL":"HARVEST");
-  text(0,19,fixed?LR ":MON L/R:WK B:BACK A:INFO":
-            canSet?LR ":MON L/R:WK B:BACK A:SET":LR ":MON L/R:WK B:BACK");
+  text(11,19,fixed?"B:BACK A:INFO":canSet?"L/R:MON B:BACK A:OK":"L/R:MON B:BACK");
  }else if(actions72==SEEDS101){
-  ring78(63+16*(pick&7),15+8*(pick/8),10,10);
-  text(15,9,alert==5?"PLAN FULL":cropName[G(pick)]);
-  text(0,19,UD LR ":CROP L/R:WK B:BACK A:SET");
+  ring78(78+9*(pick&7),13+9*(pick/8),10,10);
+  text(0,19,alert==5?"PLAN FULL":cropName[G(pick)]);
+  text(13,19,"L/R:4W B:ESC A:OK");
  }else{
-  text(15,9,DEAL?"LOCKED":"MARKET");dollars79(29,9,DEAL?DEAL:L.market[CROP]);
-  text(1,19,DEAL?"CONTRACT ACTIVE      B:BACK":week!=NOW?"TODAY ONLY             B:BACK":DATA[1]==4?"B:CANCEL       A:LOCK PRICE":"NO STANDING CROP     B:BACK");
+  text(1,19,DEAL?"CONTRACT ACTIVE      B:BACK":week!=NOW?"TODAY ONLY           B:BACK":DATA[1]==4?"B:CANCEL       A:LOCK PRICE":"NO STANDING CROP     B:BACK");
  }
 }
 // DOS 2E191..2E20B only locks the current crop in the current week.
@@ -116,14 +113,44 @@ static int canContract103(void){
 static int cutSchedule102(void){
  return week>NOW&&editPlan(I,week,CUT72);
 }
+// Only the two weather controls, sixteen crops, six tools and two
+// buttons are selectable. Portraits are previews, never focus targets.
+enum { FIRST_CROP110=11 };
+static int moveTop110(int cmd,int h,int d){
+ if(cmd>=FIRST_CROP110){
+  int i=cmd-FIRST_CROP110;
+  if(d)return FIRST_CROP110+(i&7)+(d>0?8:0);
+  if(h<0&&!(i&7))return 3;
+  if(h>0&&(i&7)==7)return i<8?10:7;
+  return cmd+h;
+ }
+ // Keep the original command IDs. ID 1 was the CROP portrait.
+ static const u8 adjacent[][4]={
+  {6,0,0,4},{0},{2,3,2,2},{2,FIRST_CROP110,3,3},{9,4,0,4},
+  {10,6,5,8},{5,0,6,9},{FIRST_CROP110+15,8,10,7},
+  {7,9,5,8},{8,4,6,9},{FIRST_CROP110+7,5,10,7}
+ };
+ return adjacent[cmd][d?2+(d>0):(h>0)];
+}
+static void openPlant110(int selected){
+ int lo=earliest();
+ if(week<NOW||lo>=240){sound=FX_UHOH;return;}
+ pickerWeek101=week;
+ if(week<lo)week=lo;
+ int plan=planned101();
+ pick=selected>=0?selected:plan&&!(plan&CUT72)?plan&15:CROP;
+ actions72=SEEDS101;
+}
 static void scheduleKey101(int k,int h,int d){
+ // The field calendar has four weeks per month.
+ int delta=h*((k&768)?4:1);
  if(actions72==FIXED102){
   if(k&3)actions72=HARVEST102;
   return;
  }
  if(actions72==HARVEST102){
   if(k&2){actions72=0;return;}
-  if(h)week=clip(week+(k&768?h:4*h),239);
+  if(h)week=clip(week+delta,239);
   if(!(k&1))return;
   // The DOS tool tests the standing crop, then writes 440 at the
   // selected week (2E46A..2E4E0). No minimum maturity test is made.
@@ -134,9 +161,14 @@ static void scheduleKey101(int k,int h,int d){
  }
  if(actions72==SEEDS101){
   if(k&2){week=pickerWeek101;actions72=0;return;}
-  if(k&768){int lo=earliest();if(lo<240)week=lo+clip(week+h-lo,239-lo);return;}
-  if(d)pick^=8;
-  if(h)pick=(pick&8)+wrap((pick&7)+h,8);
+  if(k&768){int lo=earliest();if(lo<240)week=lo+clip(week+delta-lo,239-lo);return;}
+  if(h||d){
+   int target=moveTop110(FIRST_CROP110+pick,h,d);
+   if(target<FIRST_CROP110){
+    week=pickerWeek101;actions72=TOOLS101;cmd72=target;return;
+   }
+   pick=target-FIRST_CROP110;
+  }
   if(k&1){
    if(week<earliest()){sound=FX_UHOH;return;}
    if(editPlan(I,week,pick))actions72=0;else alert=5;
@@ -144,43 +176,53 @@ static void scheduleKey101(int k,int h,int d){
   return;
  }
  if(actions72==CONTRACT101){
-  if(k&2)actions72=0;
+  if(h)week=clip(week+delta,239);
+  else if(k&2)actions72=0;
   else if((k&1)&&canContract103()){DEAL=L.market[CROP];actions72=0;}
   return;
  }
  if(actions72==TOOLS101){
-  if(k&2)actions72=0;
-  else if(d||h)cmd72=wrap(cmd72+d+h,11);
-  else if(k&1){
-   actions72=0;
+  if(k&2){armed111=0;actions72=0;}
+  else if(k&240){
+   int next=moveTop110(cmd72,h,d);
+   if(d>0&&(armed111||next==cmd72)){
+    actions72=0;
+    if(armed111==5){actions72=CONTRACT101;armed111=0;}
+    else if(armed111==10){actions72=HARVEST102;armed111=0;}
+    else if(armed111>=FIRST_CROP110&&week<earliest()&&earliest()<240)week=earliest();
+   }else if(next!=cmd72){cmd72=next;armed111=0;}
+  }else if(k&1){
    if(!cmd72)week=NOW;
-   else if(cmd72<=3)fieldTool72=cmd72-1;
-   else if(cmd72==4){
-    if(cutSchedule102())sound=FX_COMPBEEP;
-    else{sound=FX_UHOH;actions72=TOOLS101;}
-   }else if(cmd72==5)actions72=week==NOW?CONTRACT101:TOOLS101;
-   else if(cmd72==10){actions72=HARVEST102;fieldTool72=0;}
-   else if(week==NOW){
-    alert=requestCare103(I,cmd72-5)?18:17;
+   else if(cmd72==2||cmd72==3)fieldTool72=fieldTool72==cmd72-1?0:cmd72-1;
+   else armed111=cmd72;
+  }
+  return;
+ }
+ if(armed111){
+  if((k&2)||d<0){actions72=TOOLS101;cmd72=armed111;armed111=0;return;}
+  if(h)week=clip(week+delta,239);
+  else if(k&1){
+   if(armed111>=FIRST_CROP110){
+    if(week<earliest()){sound=FX_UHOH;return;}
+    if(!editPlan(I,week,armed111-FIRST_CROP110)){alert=5;return;}
+    pick=armed111-FIRST_CROP110;
+   }else if(armed111==4){
+    if(!cutSchedule102()){sound=FX_UHOH;return;}
+    sound=FX_COMPBEEP;
+   }else{
+    if(week!=NOW){sound=FX_UHOH;return;}
+    alert=requestCare103(I,armed111-5)?18:17;
     if(alert==17)sound=FX_UHOH;
    }
-   else{sound=FX_UHOH;actions72=TOOLS101;}
+   armed111=0;
   }
   return;
  }
  if(k&2){mode=MAP;return;}
- if(k&768)week=clip(week+h,239);
+ if(k&768)week=clip(week+delta,239);
  else if(d){actions72=TOOLS101;cmd72=d>0?0:5;}
- else if(h)week=clip(week+4*h,239);
- else if(k&1){
-  int lo=earliest();
-  if(week<NOW||lo>=240){sound=FX_UHOH;return;}
-  pickerWeek101=week;
-  if(week<lo)week=lo;
-  int plan=planned101();
-  pick=plan&&!(plan&CUT72)?plan&15:CROP;
-  actions72=SEEDS101;
- }
+ else if(h)week=clip(week+delta,239);
+ else if(k&1)openPlant110(-1);
 }
 static void seasonView(void){
  exchangeView();

@@ -46,8 +46,7 @@ static void sellAsset97(int id,int price0){
 static void saleKey97(int k,int d){
  int count=refreshSale97();
  if(k&2){
-  if(saleFocus97)saleFocus97=0;
-  else{mode=PAUSE;windowRoot=0;}
+  mode=PAUSE;windowRoot=0;
   return;
  }
  if(!saleFocus97){

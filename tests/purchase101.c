@@ -81,7 +81,7 @@ static void rejected101(int id){
 }
 static void manualMove101(void){
  // R cannot dispatch a courier. A still moves an existing supply directly.
- init();action(512);action(32);action(1);assert(mode==MAP&&delivery==7);
+ init();action(2);action(32);action(1);assert(mode==MAP&&delivery==7);
  reachSlot101(4,0);int goods=bin54(4,0);
  assert(goods>=22&&goods<=25&&!holdingMove105());action(1);assert(held54&&holdingMove105());
  reachSlot101(0,0);assert(!bin54(0,0));action(256);
@@ -115,7 +115,7 @@ static void outdoorMove102(void){
  init();running=3;elapsed=12345;int qty=Q(0);
  choosePurchase101(0);action(1);walkTo101(67,38);action(1);
  action(2);action(2);action(2);assert(mode==MAP&&!delivery);
- action(512);action(32);action(1);assert(mode==MAP&&delivery==7);
+ action(2);action(32);action(1);assert(mode==MAP&&delivery==7);
  walkTo101(67,38);action(1);assert(delivery==300+SCEN_CARS102&&holdingMove105());
  walkTo101(67,40);action(1);assert(!delivery&&!holdingMove105()&&running==3&&elapsed==12345&&machinePrice(YARD_ID102)<0);
  driveOne(SCEN_CARS102);driveOne(SCEN_CARS102);

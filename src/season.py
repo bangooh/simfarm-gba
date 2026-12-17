@@ -117,7 +117,7 @@ def pointer101(pair):
   return 1+bool(cursors.getpixel((32*pair+16+x,y))[0])
  return [dot(x,y)+16*dot(x+1,y) for by in (0,8) for bx in (0,8)
          for y in range(by,by+8) for x in range(bx,bx+8,2)]
-emit('unsigned char pointer[5][128] __attribute__((aligned(4)))',[pointer101(i) for i in (2,0,-1,5,4)])
+emit('unsigned char pointer[6][128] __attribute__((aligned(4)))',[pointer101(i) for i in (2,0,-1,5,4,1)])
 # DOS scenario tile flag and inventory records for the three linear tools.
 for n in range(8):
  raw=z.read('SimFarm/SCEN%d.SSM'%n)
@@ -314,14 +314,15 @@ base=buySource.resize((240,144),Image.Resampling.NEAREST)
 for j,top in enumerate((4,23,42,62,81)):
  base.paste(down(buySource.crop((14,10+30*j,34,30+30*j)),(19,13),'ui'),(13,top+2))
 # Align the original recessed value frames to full 8px font rows.
-base.paste(palcolors[12],(156,67,231,117))
-for y in (78,102):
+base.paste(palcolors[12],(156,67,232,137))
+for y in (86,118):
  base.paste(buySource.crop((168,125,242,139)).resize((72,12),Image.Resampling.NEAREST),(159,y))
-# Preserve hard text edges of the original BUY / CLOSE controls.
-base.paste(buySource.crop((168,184,248,208)).resize((75,16),Image.Resampling.NEAREST),(158,118))
 for x0 in (167,196):
  arrow=base.crop((x0,48,x0+22,62)).transpose(Image.Transpose.ROTATE_90)
  base.paste(arrow.resize((22,14),Image.Resampling.NEAREST),(x0,48))
+arrows=base.crop((164,45,224,66))
+base.paste(palcolors[12],(164,45,224,66))
+base.paste(arrows,(164,49))
 # Fit the inner picture and map preview to the exact 8px tile rectangles.
 empty=bmp('fdstatus').crop((30,6,66,42))
 for x,y,w,h in ((48,8,96,40),(176,16,32,24)):
@@ -363,17 +364,21 @@ black=1+pal[1:].index(min(pal[1:]))
 font=[[black if x==1 else silver for x in out[64+ord(ch)-32]] for ch in letters]
 emit('unsigned char panelTiles[48][64] __attribute__((aligned(4)))',font+[cutout(x,y) for x,y in [(0,0),(8,0),(248,0),(0,32),(248,32),(0,184),(8,184),(248,184)]])
 # Retain original pixels, darken only the selected DOS control using EGA greys.
+# The three full-width DOS buttons are 22, 22 and 20 pixels high.
+sidebarEdges=[round(v*136/208) for v in (0,24,48,72,96,120,144,166,188,208)]
+emit('unsigned char editEdges106[10]',sidebarEdges)
 pressed=[]
 for idx in range(15):
  a=sidebar.copy()
  x=16*(idx%2) if idx<12 else 0
- y=round((24*(idx//2) if idx<12 else 144+24*(idx-12))*136/208)
- h=round((24*(idx//2+1) if idx<12 else min(208,168+24*(idx-12)))*136/208)
+ row=idx//2 if idx<12 else idx-6
+ y,h=sidebarEdges[row:row+2]
  for j in range(y,h):
   for i in range(x,x+(16 if idx<12 else 32)):
    if i in (x,x+(15 if idx<12 else 31)) or j in (y,h-1):
     a.putpixel((i,j),palcolors[1])
     continue
+   if idx==0:continue  # Preserve the white hand and its shaded outline.
    c=a.getpixel((i,j))
    if c==palcolors[12]:a.putpixel((i,j),palcolors[13])
    elif c==palcolors[15]:a.putpixel((i,j),palcolors[14])
@@ -391,12 +396,10 @@ emit('unsigned char woodFont[60][64] __attribute__((aligned(4)))',[encode(wood16
 bar16=Image.new('RGB',(240,8))
 for i in range(30):bar16.paste(trim16(0 if i==0 else 2 if i==29 else 1),(8*i,0))
 for i,c in enumerate("BUY"):bar16.paste(palcolors[15],(108+8*i,0,116+8*i,8),mask16(c))
-# 31 characters. Narrow spaces alone so the glyphs keep their native 8px width.
 line16=Image.new('L',(240,8));x=0
-for c in '[]:TYPE  @_:ITEM B: CANCEL A:OK':
- if c==' ':x+=6;continue
+for c in '[]:TYPE @_:ITEM  B:CLOSE A:BUY':
  line16.paste(255,(x,0,x+8,8),mask16(c));x+=8
-assert x==238
+assert x==240
 emit('unsigned char buyBars[60][64] __attribute__((aligned(4)))',[encode(t) for t in cells(bar16)]+[list(t.getdata()) for t in cells(line16)])
 stormPics=[]
 for name in ['tornado','swarm']:

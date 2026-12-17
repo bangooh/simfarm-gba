@@ -93,7 +93,8 @@ static void saleItem101(const char *s){
  // AGE, HP, coordinates and duplicate price rows have not reappeared.
  for(int y=2;y<=6;y++)if(y!=4)for(int x=5;x<16;x++)
   assert(view[y*32+x]==(y-1)*30+x);
- for(int j=0;s[j];j++)if(s[j]!=' ')assert(view[17*32+1+j]==568+s[j]);
+ int len=0;while(s[len])len++;
+ for(int j=0;s[j];j++)if(s[j]!=' ')assert(view[17*32+(30-len)/2+j]==568+s[j]);
 }
 static void sell93(void){
  testBankWindow93(SILOS);render();
@@ -110,18 +111,18 @@ static void sell93(void){
  action(128);assert(!assetList&&sellHerd&&H.size==4&&livestockValue(0)==928);
  saleRing97(0);action(1);saleRing97(1);assert(F.cash==40000);
  saleItem101("ITEM: 1 OF 4");
- action(2);saleRing97(0);assert(liveClock93()&&H.size==4);
+ action(32);saleRing97(0);assert(liveClock93()&&H.size==4);
  action(1);saleRing97(1);assert(H.size==4);
  // Original SCEN0: one SELL press sells the selected horse for $928.
  action(1);saleItem101("ITEM: 1 OF 3");
  assert(H.size==3&&F.cash==40928&&EXTRA.ledger[0][11]==928);
- saleRing97(1);action(2);saleRing97(0);
+ saleRing97(1);action(32);saleRing97(0);
  action(64);assert(assetList&&!sellHerd);action(1);saleRing97(1);
  int first=listEntry(0),price0=quoteAsset(first);
  assert(price0==400);action(1);saleItem101("ITEM: 1 OF 48");
  assert(F.cash==40928u+(u32)price0&&retired(first-1)&&!listEntry(48));
  assert(!EXTRA.ledger[0][1]);
- action(2);saleRing97(0);action(2);assert(mode==PAUSE&&!windowRoot);
+ action(2);assert(mode==PAUSE&&!windowRoot);
  testBankWindow93(SILOS);
  int slotA=2,slotB=7;
  LOT54(slotA)=1;LOT54(slotB)=2;QUALITY54(slotA)=100;QUALITY54(slotB)=200;
@@ -176,7 +177,7 @@ static void saleGrades95(void){
   checkRow95(0,1,grade,400>>grade);
  }
  state.wear[0]=64;action(1);assert(F.cash==40200);
- action(2);action(256);assert(sellHerd);action(1);saleRing97(1);
+ action(32);action(256);assert(sellHerd);action(1);saleRing97(1);
  for(int k=0;k<256;k++){
   AN(0).health=k;
   int grade=3-k/64;

@@ -1,4 +1,4 @@
-# SimFarm GBA · 0.9.0
+# SimFarm GBA · 0.9.0 R115
 
 [한국어 사용법](README.ko.md) · [External tools and notices](NOTICE.md)
 
@@ -62,7 +62,7 @@ On macOS the host audio renderer uses Clang when available. You may need the App
 In the examples below, replace `python` with `.venv/bin/python` on macOS or Linux and `.\.venv\Scripts\python.exe` on Windows. Choose a new output name. The builder protects existing ROMs and matching `.sav` files.
 
 ~~~sh
-python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0.gba"
+python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R115.gba"
 ~~~
 
 If the game is in a folder or you keep the tools elsewhere, you can specify their paths directly.
@@ -89,10 +89,10 @@ The builder checks each required file by size and SHA-256. The supported English
 
 Use a single installation. Filenames are case-insensitive and the ZIP can have an enclosing folder. Extra files and personal saves are ignored. Modified or mixed installations fail validation. ZIPs must be unencrypted, stored or deflated and at most 32 MiB. Both input types have a limit of 8,192 entries.
 
-The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.0 reference of **11,967,908 bytes** and this SHA-256 digest.
+The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.0 reference of **12,016,980 bytes** and this SHA-256 digest.
 
 ~~~text
-16d4309b1b466958fd4c257660d1718acf86c485c57550167fc6e24e928f981b
+8a3433cf83284102e10e7003bc6ea38864289644b59e2cc99bfc2a64aa4fc9c1
 ~~~
 
 Use **128 KiB Flash**. 0.9.0 keeps the S102 format introduced in R102. Choose **START → FILE → LOAD GAME** to load a farm saved with 0.9.0.
@@ -111,13 +111,13 @@ This is an unofficial project. Keep game data and generated files out of commits
 ## Map and menu controls
 
 - Both preset and generated farms open in EDIT. Press START, select MAP and choose a layer with A. Move the rectangle by one world tile with the D-pad or hold it to repeat. Press A to go to the previewed area, or B to discard the move and return to the layers. The rectangle covers the visible EDIT terrain (26 × 17 cells, or 30 × 17 with the toolbar hidden). PROPERTY uses separate 8 × 8 parcels for trading. Hold SELECT for the legend.
-- START → EDIT returns to your current farm view. Press L for editing tools. Buy structures and water facilities in the fourth BUY tab.
+- START → EDIT returns to your current farm view. Press B for editing tools. Buy structures and water facilities in the fourth BUY tab.
 - MARKET VALUE opens the chart and 16 crops together. Select a crop with the D-pad and press B to close. Preset farms start with 29 zero samples and the current price. Designed farms use the DOS price history formula with a timer independent of the terrain seed. Saved farms retain their stored prices.
 - The black date and funds text sits one pixel lower within the same gray band. The help button now ends just above that band.
 
 The gray footer shows the date and funds. The black row lists shortcuts. The atlas reuses its rendered map while its data stays valid. During a drought, EXAMINE distinguishes exposed riverbed from remaining water using the current terrain.
 
-- In SELL, pick a type on the left and press A to enter its list. Empty types show NOTHING FOR SALE. Choose an item and press A to sell it immediately.
+- In SELL, pick a type on the left and press A to enter its list. Empty types show NOTHING FOR SALE. Choose an item and press A to sell it immediately. Press Left to return to the type column or B to close SELL from either column.
 - In LOAD CROP, choose an unlocked crop on the left and press A. Choose its replacement on the right and press A to apply it.
 - Press B in either list to go back to the left without making a change.
 
@@ -148,10 +148,10 @@ BUY starts on Cow. Reopening keeps the selected item. LOAD CROP lists all 24 fil
 ## Controls and verification
 
 - Hold A over a water facility, shed, barn, silo or animal to examine it. Release A to return to the same map position.
-- Use START → SPEED to change the clock. In the edit toolbar, PLANT and SPRAY open their local choices. In SCHEDULE use left/right to move a month, L/R to move a week and up/down to focus the tools. Use CUT on the chosen week to interrupt a planting.
+- Use START → SPEED to change the clock. In the edit toolbar, PLANT and SPRAY open their local choices. On the SCHEDULE timeline and in harvest mode, use left/right for one week and L/R for one month (four weeks). In the crop picker the D-pad selects crops and L/R moves by month. CROP and TOOL are previews. Press A on the drop or thermometer to overlay weekly rainfall or temperature on the calendar. Select the same icon again to hide the numbers. The cursor starts on the drop. Select a crop, tool or CUT with A, press down to enter the calendar, then press A on the desired week to apply. TODAY jumps to the current week immediately. From the timeline press up for the tools or down for TODAY. Press down from TODAY for CUT. Press B on the timeline to close the window. Use the D-pad to move, A to confirm and B to return to the timeline. CUT requires a future week.
 - BUY supports machinery on open ground or in a shed. Planes require an available airport. The shared equipment limit is 126. A on a parked plane opens service.
 - DISABLE blocks locusts. For the five other disasters, the first selection clears DISABLE and the next starts the event if allowed.
-- In the idle EDIT view B closes the window. Reopen with EDIT. In Farm Expert, A on the farmer in a detail view plays the rooster sound. The ABOUT credits advance automatically.
+- In EDIT, press B to select a tool. R cycles through STOP, SLOW, NORMAL, FAST and ULTRA. HAY and TROUGH stay active until cancelled. With MOVE, press A on a supply and A at its destination. B cancels the move. MOVE and VIEW toggle ditch valves with A. Use MOVE with an empty hand or GATE to toggle an installed fence gate. In Farm Expert, A on the farmer in a detail view plays the rooster sound. The ABOUT credits advance automatically.
 - Set `SIMFARM_REPLAY_DOS=1` with `--qa` for additional replay tests. These compare isolated traffic, economic and scenario data. The long simulation checks repeatability on the port. Full DOS playthroughs, every random interaction and cartridge timing remain unverified.
 
 ## Playback and QA

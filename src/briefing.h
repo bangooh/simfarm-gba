@@ -60,18 +60,18 @@ static void examine72(void){
  picture(9,2,pic72);
  int i=inspectIndex101;
  if(inspectId72==94){
-  text(1,8,label[17+AN(i).sp]);block72(5,9,2,2,740);
-  dollars79(15,10,livestockValue(i));
+  text(1,8,label[17+AN(i).sp]);block72(5,10,2,2,740);
+  dollars79(15,11,livestockValue(i));
  }else if(inspectId72==92||inspectId72==93){
   int depot=inspectId72==92,w=depot?widths[D(i)[0]-63]:lotSize(i);
   int n=depot?D(i)[3]:w*w;
-  text(1,8,label[depot?D(i)[0]-56:7+w]);text(1,9,"DAMAGE:");
+  text(1,8,label[depot?D(i)[0]-56:7+w]);text(1,10,"DAMAGE:");
   for(int j=0;j<n;j++){
    int x=depot?storageX88(i,j)-D(i)[1]:j%w,y=depot?storageY88(i,j)-D(i)[2]:j/w;
-   view[(10+y)*32+1+x]=740+j;
+   view[(11+y)*32+1+x]=740+j;
   }
  }else if(inspectId72>=89&&inspectId72<92){
-  text(2,8,label[14+inspectId72-89]);text(1,9,"DAMAGE:");
+  text(1,8,label[14+inspectId72-89]);text(1,10,"DAMAGE:");
  }else for(int i=0;i<10;i++)text(1,8+i,inspect72[inspectId72][i]);
  text(6,19,"RELEASE A TO CLOSE");
 }
@@ -98,7 +98,7 @@ static void review54(void){
  }
  seasonIndex75=NOW>=45||NOW<=9?0:NOW<=22?1:NOW<=33?2:3;
  block72(26,3,1,1,744);block72(25,6,4,1,745);
- for(int i=0;i<8;i++)if(problems75&(1<<i))block72(2+2*(i>>1),14+2*(i&1),2,2,680+i*4);
+ for(int i=0;i<8;i++)if(problems75&(1<<i))block72(4+2*(i>>1),14+2*(i&1),2,2,680+i*4);
  int hot=0,cold=0,rain=0;
  for(int i=0;i<16;i++){
   int z=(skyIndex()+i)%240,t=tempRows93(CLIM)[z];
@@ -113,7 +113,7 @@ static void review54(void){
  count75=n>8?8:n;
  for(int j=0;j<count75;j++){
   choices75[j]=suggested[j];
-  block72(13+2*(j>>1),14+2*(j&1),2,2,712+j*4);
+  block72(19+2*(j>>1),14+2*(j&1),2,2,712+j*4);
  }
  text(1,19,auto75?"B:CLOSE  A:OK":"B:WINDOWS  A:CLOSE");
 }

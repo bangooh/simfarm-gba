@@ -72,7 +72,8 @@ def split72(k,width,n,start=0):
   out.append(z+['']*(10-len(z)))
  return out
 emit54('char events72[][10][28]',split72('events',27,63))
-emit54('char inspect72[][10][28]',split72('itemtext',27,88)+split72('itemtext',27,1,1026))
+from dos_text import examine_rows
+emit54('char inspect72[][10][28]',examine_rows(files['itemtext.dat']))
 data72('soil72',[list(z.read(f'SimFarm/SCEN{i}.SSM')[86728:132804:5]) for i in range(8)])
 def mapcolors(i):
  return [color(tuple(ega[3*idx:3*idx+3])) for r in range(2) for c in range(2) for idx in [sum(((files['far_mapc.mbm'][2*i+r]>>(7-2*q-c))&1)<<q for q in range(4))]]
@@ -103,22 +104,42 @@ def panel72(*items):
  for x,y,w,h in items:recess(a,8*x-2,8*(y-1)-2,8*w+4,8*h+4)
  return a
 fd=bmp72('fdstatus')
-a=panel72((2,2,2,2),(8,2,14,2),(26,2,3,2),(1,5,24,5))
-# Preserve both sides of the original partition and the recessed readouts.
-def section73(a,x,y,w,h):
+# Positions below exclude the eight-pixel title.
+a=base72()
+for x,y,w,h in [(7,1,26,26),(7,38,26,26),(77,4,74,21),(156,4,32,21),
+                (8,74,134,64),(142,74,90,64),(206,78,20,20)]:
  recess(a,x,y,w,h)
-section73(a,8,74,134,64)
-section73(a,142,74,90,64)
-recess(a,78,78,60,20)
-recess(a,206,78,20,20)
-for x in (22,86,150):recess(a,x,30,36,12)
-for x,box in [(38,(82,13,100,36)),(185,(236,13,254,36))]:
- a.paste(fd.crop(box).resize((16,20),0),(x,6))
-a.paste(fd.crop((72,62,264,77)).resize((192,8),0),(8,40))
-for iy,rect in enumerate([(272,61,322,78),(272,78,322,95),(272,101,322,118)]):
- a.paste(fd.crop(rect).resize((30,12),Image.Resampling.LANCZOS),(202,33+iy*13))
-# Original continuous timeline, with a separate row below for the crops.
-a.paste(fd.crop((72,76,264,84)),(8,48))
+for x,y,w,h in [(78,77,60,10),(78,89,60,10)]+[(x,29,28,10) for x in (55,119,183)]:
+ a.paste((255,255,255),(x,y,x+w,y+h))
+ a.paste((130,130,130),(x,y,x+w-1,y+h-1))
+ a.paste(fd.getpixel((278,65)),(x+1,y+1,x+w-1,y+h-1))
+for x,box in [(35,(82,13,100,36)),(55,(236,13,254,36))]:
+ a.paste(fd.crop(box).resize((16,20),0),(x,5))
+a.paste(fd.crop((71,61,265,71)),(37,39))
+a.paste(fd.crop((71,88,265,104)).resize((194,8),0),(37,65))
+for x in (37,230):a.paste((0,0,0),(x,49,x+1,65))
+# Center 5x7, single-stroke capitals inside the DOS button bevels.
+button107={
+ 'A':(14,17,17,31,17,17,17),'C':(14,17,16,16,16,17,14),
+ 'D':(30,17,17,17,17,17,30),'E':(31,16,16,30,16,16,31),
+ 'L':(16,16,16,16,16,16,31),'O':(14,17,17,17,17,17,14),
+ 'S':(15,16,16,14,1,1,30),'T':(31,4,4,4,4,4,4),
+ 'U':(17,17,17,17,17,17,14),'Y':(17,17,10,4,4,4,4)}
+button107.update(R=(30,17,17,30,20,18,17),P=(30,17,17,30,16,16,16))
+for word,top in [('CROP',29),('TOOL',66)]:
+ for k,ch in enumerate(word):
+  for y,bits in enumerate(button107[ch]):
+   for x in range(5):
+    if bits&(16>>x):a.putpixel((8+k*6+x,top+y),(0,0,0))
+for i,word in enumerate(('TODAY','CUT')):
+ btn=fd.crop((272,61,322,78)).resize((40,13),0)
+ btn.paste(fd.getpixel((278,65)),(3,2,37,11))
+ for k,ch in enumerate(word):
+  x0=(41-len(word)*6)//2+6*k
+  for y,bits in enumerate(button107[ch]):
+   for x in range(5):
+    if bits&(16>>x):btn.putpixel((x0+x,y+3),(0,0,0))
+ a.paste(btn,(192,1+i*14))
 # Thin DOS glyphs by collapsing columns in the original EGA capitals.
 def caption78(s):
  glyphs=[]

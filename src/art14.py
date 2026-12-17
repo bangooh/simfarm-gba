@@ -14,7 +14,7 @@ for scenario in range(8):
  blank(a,6,0,227,116)
  part(a,'mapwndo',(8,0,70,153),6,5,40,100)
  inset(a,46,5,132,132)
- part(a,'mapwndo',(224,200,272,226),184,115,42,20)
+ blank(a,184,115,42,20)
  v=ids(scenario)
  tiles0=[encode(t) for t in cells(a)]
  for y0 in range(128):

@@ -20,6 +20,24 @@ for key in keys:
 assert max(map(len,cards))<=13
 emit('char cropName[24][18]',names);emit('char notes[24][13][28]',cards)
 emit('unsigned char crp[24][14][64] __attribute__((aligned(4)))',art)
+# SCHEDULE uses each full DOS week tile and the four portrait quadrants.
+def fieldPixels108(im):
+ return [1+indexColor(c) for c in im.getdata()]
+def portrait108(parts):
+ im=Image.new('RGB',(32,32))
+ for i,t in enumerate(parts):im.paste(t,((i%2)*16,(i//2)*16))
+ return fieldPixels108(im.resize((24,24),Image.Resampling.LANCZOS))
+def crop108(key):
+ b=z.read('SimFarm/CROPS/'+key)
+ return portrait108([planar(b[j*128:],16,16) for j in range(36,40)])
+emit('unsigned char fieldCrop108[24][576]',[crop108(k) for k in keys])
+emit('unsigned char fieldTool108[6][576]',[portrait108([tile(i+j) for j in range(4)]) for i in (655,631,603,619,623,659)])
+emit('unsigned char fieldFont108[64][8]',[list(hudFont[i*32:i*32+8]) for i in range(64)])
+def phases107(key):
+ b=z.read('SimFarm/CROPS/'+key)
+ return [fieldPixels108(planar(b[j*128:],16,16)) for j in [*range(8),40,41]]
+emit('unsigned char strip107[24][10][256]', [phases107(k) for k in keys])
+emit('unsigned char marks107[3][256]',[fieldPixels108(tile(i)) for i in (440,198,209)])
 sc=[];fields=[];items=[];cash=[];years=[]
 codes=[0,1,2,3,4,5,7,8,*range(64,73),*range(160,164),*range(220,224),*range(192,208)]
 for n in range(8):
