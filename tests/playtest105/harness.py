@@ -18,28 +18,28 @@ def compile_game_interface(src,out):
 # M=Start S=Select ^v<> are directions. Each key 9 frames down, 29 up.
 WEST='w90 AA<<AA w145 '
 NEW='w90 AAAA w240 '
-PLOT=NEW+'LvvvvvvAAAA M^>>A IFSTOP AAA> '
+PLOT=NEW+'BvvvvvvAAAA M^>>A IFSTOP AAvA> '
 SAVE=WEST+'MvAvvA w40 S^>^AA w60 '
 TITLE='w90 AAAvvA w60 '
 REPLAY={
-'road': WEST+'L<vA @tool B @cancel w2400 @wait EVENT @after M^>>A @speed',
-'dirt': WEST+'LvA @tool B @cancel w2400 @wait EVENT @after M^>>A @speed',
+'road': WEST+'B<vA @tool B @cancel w2400 @wait EVENT @after M^>>A @speed',
+'dirt': WEST+'BvA @tool B @cancel w2400 @wait EVENT @after M^>>A @speed',
 'cow':WEST+'MAA @delivery BBM @cancel w2400 @wait EVENT @after M^>>A @speed',
 'tractor':WEST+'MA^^A @delivery BBM @cancel w2400 @wait EVENT @after M^>>A @speed',
-'paused': WEST+'M^>>AvvA @pause L<vAB @cancel w700 @after',
-'fast': WEST+'M^>>A^A @before L<vAB @cancel',
+'paused': WEST+'M^>>AvvA @pause B<vAB @cancel w700 @after',
+'fast': WEST+'M^>>A^A @before B<vAB @cancel',
 'slow': WEST+'M^>>AvA @before MAA BBM @cancel',
 'control': WEST+'MABM @exit w2400 @wait EVENT @after M^>>A @speed',
 'ledger':WEST+'M<<<<A @ledger',
 'plane':WEST+'MA^^< @buy AA M<<<<A @ledger B<<<<AvA^ @sell ABB>>>>A @after',
-'contract':WEST+'M<A> @before BBA^AA^A @locked BBM<A> @market B<<<A @ledger',
+'contract':WEST+'M<A> @before BBAv^AvA^A @locked BBM<A> @market B<<<A @ledger',
 'field':WEST+'MA^^AA @blocked ^^^^^A @placed A @occupied >A @second BB>AvA^ @sell',
-'gap':NEW+'>>>vvvvvvvvv M^>AvvvvAM L<vAA>> @preview A @built B< +A40 @inspect',
+'gap':NEW+'>>>vvvvvvvvv M^>AvvvvAM B<vAA>> @preview A @built B< +A40 @inspect',
 'schedule':PLOT+'@w1 w2240 @next A @tap L @left A @set B @done',
 'schedule_left':PLOT+'@w1 w2240 @next L @left A @set',
 'immediate':PLOT+'@w1 A @tap B @done',
-'harvest':WEST+'Av<A @ready A @tap R @next A @set',
-'fertilizer':WEST+'A^> @ready A @accepted ^>A @duplicate',
+'harvest':WEST+'Av^<Av @ready A @tap > @next A @set',
+'fertilizer':WEST+'Av^> @ready AvA @accepted ^>AvA @duplicate',
 'region':'w90 AA<<vvAvv @selected A w80 @empty B w35 @cancel',
 'save':[SAVE+'@stored w2250 @clock EVENT @dismiss MvA^A<A w130 @target A w100 @confirm CONFIRM w160 @exit',TITLE+'@list AA w130 @loaded'],
 'cancel_quit':[SAVE+'@stored w2250 EVENT @dismiss MvA^A<A w130 @target A @confirm B @back B w70 @cancel',TITLE+'@list AA w125 @loaded'],

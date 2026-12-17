@@ -19,12 +19,15 @@ static void examine101(int id,int pic){
  assert(!examineKeys96(0,0)&&mode==MAP&&!sheet&&tx==x&&ty==y);
 }
 static void toolbar101(int index){
- action(512);assert(mode==EDITBAR&&editPick==1&&!editCursor101());
+ action(2);assert(mode==EDITBAR&&editPick==1&&!editCursor101());
  if(index<12&&!(index&1))action(32);
  for(int i=0;i<(index<12?index/2:index-6);i++)action(128);
  assert(editPick==index);action(1);
 }
 static void cursors101(void){
+ init();action(512);assert(mode==MAP);
+ for(int r=1;r<=5;r++){action(256);assert(running==r%5&&mode==MAP);}
+
  static const int shapes[]={1,0,2,2,2,2,2,2,2,2,2,2,2,3};
  for(int speed=0;speed<=4;speed++)for(int i=0;i<14;i++){
   init();running=speed;elapsed=12345;assert(!editCursor101());toolbar101(i);
@@ -141,10 +144,10 @@ static void hay101(void){
   seek(x,y);if(deliveryError())continue;
   focus101(x,y);action(1);
   int s=stationAt(x,y),ox=X,oy=Y;
-  assert(s>=0&&!delivery&&H.feeders[s].qty==512&&H.feeders[s].ytype==128+y);
-  // OAM is hardware-only. Check the sprite source and visible viewport on both sides of L.
+  assert(s>=0&&delivery==5&&H.feeders[s].qty==512&&H.feeders[s].ytype==128+y);
+  // OAM is hardware-only. Check the sprite source and visible viewport on both sides of B.
   for(int i=0;i<4;i++){
-   action(512);assert(mode==(i%2?MAP:EDITBAR)&&!sheet&&!jet.screen);
+   action(512);assert(mode==(i%2?EDITBAR:MAP));action(2);assert(!delivery&&mode==(i%2?MAP:EDITBAR)&&!sheet&&!jet.screen);
    assert(X==ox&&Y==oy&&x-X>=4&&x-X<30&&y-Y>0&&y-Y<18);
    assert(stationAt(x,y)==s&&H.feeders[s].qty==512&&H.feeders[s].ytype==128+y);
   }
@@ -153,6 +156,62 @@ static void hay101(void){
   return;
  }
  assert(0&&"no hay placement site");
+}
+static void supplies106(void){
+ for(int toolId=8;toolId<=9;toolId++){
+  init();toolbar101(toolId);
+  int price=deliverPrice(),cash=F.cash;
+  focus101(33,25);action(1);
+  int slot=stationAt(33,25);
+  assert(slot>=0&&delivery==toolId-3);
+  int qty=H.feeders[slot].qty;
+  action(1);assert(F.cash==cash-price&&delivery==toolId-3);
+  action(16);action(1);
+  int other=stationAt(34,25);
+  assert(other>=0&&other!=slot&&delivery==toolId-3&&F.cash==cash-2*price);
+  action(2);assert(mode==EDITBAR&&!delivery);action(2);
+  action(32);toolbar101(0);action(1);
+  assert(held54==401+slot&&holdingMove105()&&editCursor101()==5);
+  action(16);action(1);
+  assert(alert==13&&held54==401+slot&&stationAt(34,25)==other);
+  action(2);assert(!held54&&stationAt(33,25)==slot&&editCursor101()==1);
+  action(32);action(1);
+  for(int x=30;x<80&&held54;x++)for(int y=25;y<80&&held54;y++){
+   if(!ground(x*96+y)||kind(x*96+y))continue;
+   focus101(x,y);action(1);
+   assert(!held54&&stationAt(33,25)<0&&stationAt(x,y)==slot);
+   assert(H.feeders[slot].qty==qty&&F.cash==cash-2*price);
+   action(2);action(2);examine101(toolId==8?81:79,74);
+  }
+  assert(!held54&&stationAt(33,25)<0);
+ }
+ puts("HAY and TROUGH repeated placement, costs, pickup, blocked target, cancel, move and EXAMINE OK");
+}
+static void fixtures106(void){
+ init();action(2);assert(mode==EDITBAR&&editPick==1);action(2);assert(mode==MAP);
+ for(int id=12;id<15;id++){
+  mode=EDITBAR;editPick=id;render();
+  assert(nr78&&rings78[0].y==(id==12?102:id==13?117:131));
+  assert(rings78[0].y+rings78[0].h==(id==12?117:id==13?131:144));
+ }
+ init();int p=66*96+31;focus101(66,31);
+ int cash=F.cash;assert(switchTile(p)==124&&conducts(p));
+ toolbar101(0);action(1);
+ assert(delivery==7&&!held54&&switchTile(p)==125&&!conducts(p));
+ action(1);assert(switchTile(p)==124&&conducts(p)&&H.links==1);
+ action(2);action(2);action(1);assert(mode==MAP&&switchTile(p)==125);
+ action(1);assert(switchTile(p)==124&&F.cash==cash&&H.links==1);
+ focus101(32,28);assert(switchTile(32*96+28)==189);
+ examine101(80,74);toolbar101(0);action(1);assert(switchTile(32*96+28)==188&&delivery==7&&!held54);
+ action(1);assert(switchTile(32*96+28)==189&&F.cash==cash&&delivery==7&&!held54);
+ action(2);action(2);toolbar101(5);action(1);assert(switchTile(32*96+28)==188&&F.cash==cash);
+ assert(switchResult(98,7)==124&&switchResult(99,7)==122);
+ for(int i=0;i<89;i++){
+  assert(inspect72[i][0][0]&&!inspect72[i][1][0]);
+  inspectId72=i;pic72=74;mode=EXAM72;render();
+  for(int x=1;x<29;x++)assert(view[9*32+x]==examMap96[0][8*30+x]);
+ }
+ puts("EDIT: B, three sidebar bounds, valve flow, gate tool and 89 EXAMINE title rows OK");
 }
 static void structures101(void){
  init();focus101(64,46);examine101(94,30);
@@ -177,6 +236,6 @@ static void structures101(void){
 }
 int main(void){
  setbuf(stdout,NULL);
- cursors101();autoDoze105();rocks101();buildings101();hay101();structures101();
+ cursors101();autoDoze105();rocks101();buildings101();hay101();supplies106();fixtures106();structures101();
  return 0;
 }

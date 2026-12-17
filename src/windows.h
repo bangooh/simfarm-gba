@@ -92,7 +92,7 @@ static void loadDialog(void){
   else if(x==1||x==28)*t=x==1?987:988;
  }
 }
-static u8 schedulePhase102[12];
+static u16 scheduleCode107[12];
 static void statusWindow(void){
  // The clock can advance while the seed picker is open. Keep the
  // highlighted date valid before showing it, not on the next L/R press.
@@ -100,36 +100,34 @@ static void statusWindow(void){
   if(week<earliest())week=earliest();
   if(pickerWeek101<NOW)pickerWeek101=NOW;
  }
- meterDirty79=1;sheet=19;card=G(CROP);head("SCHEDULE");pair(14,0,"NO ",I+1);
- icon(2,2);block72(26,2,2,2,736);
- for(int i=0;i<16;i++)view[(2+i/8)*32+8+2*(i&7)]=740+i;
- text(1,4,"CROP");text(25,4,"TOOL");
- // FDSTATUS uses a two-column tool strip. Keep its order: harvest and
- // futures, fertilizer and pesticide, herbicide and fungicide.
- view[5*32+1]=756;view[5*32+2]=757;
- block72(1,6,2,2,732);
+ meterDirty79=1;sheet=19;card=G(CROP);head("SCHEDULE");
+ int t=week%48,season=t>=45||t<=9?0:t<=22?1:t<=33?2:3;
+ static const char*const seasons[]={"WINTER","SPRING","SUMMER","FALL"};
+ static const char*const shortSeason[]={"WIN","SPR","SUM","FAL"};
+ int cashStart=start79(29,F.cash)-1;
+ int next=text(10,0,cashStart>=21?seasons[season]:shortSeason[season]);
+ number(next+1,0,year[N]+L.years+week/48);
  const u16 *p=param[card];
  int lag=delayOf(&BED);
  Assessment a=assess(p[0],DATA[3]-lag,DATA[12],p[8],DEAL?DEAL:L.market[CROP]);
  int live=DATA[1]==4;
- static const char*const mon[]={"JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"};
+
  int base=clip(week/4*4,228);
  for(int j=0;j<12;j++){
-  int r=base+j,x=1+2*j,idx=(48*L.profile+r)%240,c=codeAt(r);
-  if(!(j&3))text(x+2,5,mon[(r/4)%12]);
-  if(fieldTool72){int val=fieldTool72==1?rainRows93(CLIM)[idx]:tempRows93(CLIM)[idx];block72(x,8,2,1,780+2*j);weekValue78[j]=clip(val,255);}
-  else if(c>=688&&c<816){view[8*32+x]=708+j;schedulePhase102[j]=c-688;}
-  else view[8*32+x]=c>=832?740+c-832:c==440?756:c==198?757:880;
-  if(r==week&&actions72!=TOOLS101)ring78(x*8-1,63,fieldTool72?18:10,9);
-  if(r==NOW&&week!=NOW&&j)text(x,6,DOWN);
+  int r=base+j,idx=(48*L.profile+r)%240;
 
+  if(fieldTool72){
+   int val=fieldTool72==1?rainRows93(CLIM)[idx]:tempRows93(CLIM)[idx];
+   weekValue78[j]=clip(val,255);
+  }
+  scheduleCode107[j]=codeAt(r);
+  if(r==week&&actions72!=TOOLS101)ring78(37+16*j,56,18,18);
  }
- if(base==NOW&&week!=NOW)text(1,9,UP);
- dateAt(base==NOW&&week!=NOW?3:1,9,week);
+
  text(2,11,"VALUE");dollars79(17,11,live?a.sale:0);
  text(2,12,"MATURE");
  maturity77=live?(int)(((u32)a.maturity*56+32767)>>16):0;
- for(int j=0;j<7;j++)view[12*32+10+j]=760+j;
+
  text(19,11,"CROP");text(18,12,"QUALITY");
  quality77=live?(a.loss>>14):3;
  if(live)block72(26,11,2,2,767);
@@ -146,21 +144,36 @@ static void statusWindow(void){
 
 
  }
- text(0,19,week<NOW?LR ":MON L/R:WK B:CLOSE":LR ":MON L/R:WK B:CLOSE A:PLAN");
+ text(0,19,week<NOW?LR ":WK L/R:MON B:CLOSE":LR ":WK L/R:MON B:CLOSE A:PLAN");
  if(actions72>=2){schedulePicker101();return;}
- if(actions72==TOOLS101){
-  static const Ring78 focus[]={{201,40,32,14},{14,14,20,20},{37,13,18,22},{184,13,18,22},{201,53,32,14},{15,39,10,10},{7,47,10,10},{15,47,10,10},{7,55,10,10},{15,55,10,10},{7,39,10,10}};
-  static const char*const names[]={"TODAY","CROP","RAINFALL","TEMP","CUT","CONTRACT","FERTILIZER","PESTICIDE","HERBICIDE","FUNGICIDE","HARVEST"};
-  Ring78 item=focus[cmd72];ring78(item.x,item.y,item.w,item.h);
-  text(15,9,names[cmd72]);
+ if(armed111&&actions72!=TOOLS101){
+  static const char*const jobs[]={"CUT","CONTRACT","FERTILIZER","PESTICIDE","HERBICIDE","FUNGICIDE"};
   clear(19,1);
-  text(0,19,cmd72==4&&week<=NOW?"FUTURE WEEK ONLY       B:BACK":
-    cmd72>=5&&cmd72<10&&week!=NOW?"TODAY ONLY             B:BACK":UD LR ":MOVE B:BACK A:OK");
+  text(0,19,armed111>=FIRST_CROP110?cropName[G(armed111-FIRST_CROP110)]:jobs[armed111-4]);
+  text(11,19,armed111>=FIRST_CROP110&&alert==5?"PLAN FULL    B:BACK":
+   (armed111==4?week<=NOW:armed111>=FIRST_CROP110?week<earliest():0)?"FUTURE WK    B:BACK":
+   armed111>=6&&armed111<=9&&week!=NOW?"TODAY ONLY   B:BACK":"L/R:MON B:BACK A:OK");
+  return;
+ }
+ if(actions72==TOOLS101){
+  // Order follows the original command IDs, not the direction keys.
+  static const Ring78 focus[]={
+   {192,9,40,13},{0,0,0,0},{34,12,18,22},{54,12,18,22},{192,23,40,13},
+   {167,13,10,10},{177,13,10,10},{157,22,10,10},{167,22,10,10},{177,22,10,10},
+   {157,13,10,10}};
+  static const char*const names[]={"TODAY","","RAINFALL","TEMP","CUT","CONTRACT","FERTILIZER","PESTICIDE","HERBICIDE","FUNGICIDE","HARVEST"};
+  if(cmd72>=FIRST_CROP110){
+   int i=cmd72-FIRST_CROP110;
+   ring78(78+9*(i&7),13+9*(i>>3),10,10);
+   clear(19,1);text(0,19,cropName[G(i)]);text(13,19,armed111?"DOWN:CALENDAR":"B:BACK A:SELECT");
+   return;
+  }
+  Ring78 item=focus[cmd72];ring78(item.x,item.y,item.w,item.h);
+  clear(19,1);
+  text(0,19,names[cmd72]);
+  text(12,19,armed111?"DOWN:CALENDAR":cmd72<=3?"B:BACK A:OK":"B:BACK A:SELECT");
  }else{
-  text(15,9,UD ":TOOLS");
   if(week==NOW&&(alert==17||alert==18)){
-   // The date row ends at the CLOSE button. Use the footer for the
-   // same full treatment message as SPRAY, until the next keypress.
    clear(19,1);text(0,19,msg[alert]);text(16,19,"B:CLOSE A:PLAN");
   }
  }
@@ -185,10 +198,10 @@ static void sellWindow(void){
  int count=refreshSale97();
  if(!saleFocus97)ring78(10,sellHerd?57:assetList?34:11,25,22);
  if(!count){
-  text(8,11,"NOTHING FOR SALE");text(0,19,UD ":TYPE B:BACK");return;
+  text(8,11,"NOTHING FOR SALE");text(0,19,UD ":TYPE B:CLOSE");return;
  }
  text(0,19,saleFocus97?
-      UD ":ITEM B:TYPE A:SELL":UD ":TYPE B:BACK A:LIST");
+      UD ":ITEM @:TYPE B:CLOSE A:SELL":UD ":TYPE B:CLOSE A:LIST");
  int first=cursor>2?cursor-2:0;
  if(assetList){
   int id=listEntry(cursor);saleName101(label[assetType(id)]);
@@ -213,7 +226,8 @@ static void sellWindow(void){
    saleRow95(j,n,cropName[G(LOT54(i)-1)],QUALITY54(i)>>14,lotPrice(i));
   }
  }
- int x=number(text(1,17,"ITEM: "),17,cursor+1);
+ int len=12+(cursor>=9)+(cursor>=99)+(count>=10)+(count>=100);
+ int x=number(text((30-len)/2,17,"ITEM: "),17,cursor+1);
  pair(x,17," OF ",count);
 }
 static void forecastWindow(void){
@@ -330,10 +344,9 @@ static void drawScreen(void){
  if(!jet.screen&&(mode==MAP||mode==EDITBAR||mode==PAUSE||mode==CHOICE)){rawView();
  if(mode==EDITBAR){
   if(editPick<15){
-   // Same rounded 208 -> 136 row boundaries as the pressed art in season.py.
-   static const u8 edges[]={8,24,39,55,71,86,102,118,134,144};
+   const u8 *edges=editEdges106;
    int r=editPick<12?editPick/2:editPick-6;
-   ring78(editPick<12?16*(editPick%2):0,edges[r],editPick<12?16:32,edges[r+1]-edges[r]);
+   ring78(editPick<12?16*(editPick%2):0,8+edges[r],editPick<12?16:32,edges[r+1]-edges[r]);
   }
   else if(inForecast())ring78(0,0,32,9);
  }

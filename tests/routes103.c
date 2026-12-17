@@ -2,6 +2,7 @@
 #define HOSTCHECK
 #include "main.c"
 #include <assert.h>
+#include "schedule_keys107.h"
 #include <stdio.h>
 
 static void noEquipment103(void){
@@ -14,11 +15,10 @@ static void noEquipment103(void){
 }
 static void select103(int menu,int k){
  if(menu){
-  action(1);assert(mode==FIELD);action(128);
-  for(int i=0;i<6+k;i++)action(128);
-  assert(cmd72==6+k);action(1);
+  action(1);assert(mode==FIELD);action(128);focus107(6+k);
+  assert(cmd72==6+k);action(1);action(128);action(1);
  }else{
-  action(512);assert(mode==EDITBAR);
+  action(2);assert(mode==EDITBAR);
   for(int i=0;i<7;i++)action(128);
   action(1);assert(mode==CHOICE);
   for(int i=0;i<k;i++)action(128);

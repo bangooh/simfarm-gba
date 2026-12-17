@@ -13,9 +13,9 @@ import dos_input
 import toolchain
 
 ROOT = Path(__file__).resolve().parent
-ROM_NAME = "SimFarm-0.9.0.gba"
-ROM_SHA = "16d4309b1b466958fd4c257660d1718acf86c485c57550167fc6e24e928f981b"
-ROM_SIZE = 11967908
+ROM_NAME = "SimFarm-0.9.0-R115.gba"
+ROM_SHA = "8a3433cf83284102e10e7003bc6ea38864289644b59e2cc99bfc2a64aa4fc9c1"
+ROM_SIZE = 12016980
 GENERATED = {"regiondata93.h", "climate93.h", "audio.h", "db.h", "frames74.h", "content54.h", "titledata.h", "rom.h",
              "flightdata.h", "townart.h", "worlddata.h", "crop_files90.h"}
 

@@ -27,16 +27,15 @@ static void marketArt98(void){
  }
  for(int x=8;x<=128;x++)dot79(x,70,ink77[3]);
  for(int i=0;i<16;i++){
-  int x0=152+16*(i%4),y0=8+16*(i/4);
-  const u8 *icon=(const u8*)crp[G(i)];
-  for(int y=0;y<16;y++)for(int x=0;x<16;x++){
-   int edge=!x||x==15||!y||y==15;
-   int p=((y/8)*2+x/8)*64+(y&7)*8+(x&7);
-   dot79(x0+x,y0+y,edge?(i==row?ink77[7]:marketSoil98):icon[p]);
+  int x0=136+24*(i%4),y0=8+24*(i/4);
+  const u8 *icon=fieldCrop108[G(i)];
+  for(int y=0;y<24;y++)for(int x=0;x<24;x++){
+   int edge=!x||x==23||!y||y==23;
+   dot79(x0+x,y0+y,edge?marketSoil98:icon[y*24+x]);
   }
  }
  const u8 *name=marketName98[G(row)];
- for(int i=0;i<8*64;i++)packedBank[(10*30+21)*64+i]=name[i];
+ for(int i=0;i<8*64;i++)packedBank[(14*30+21)*64+i]=name[i];
 }
 static int glyph79(int x,int y,int c,int ink){
  if(c=='$'){
@@ -59,16 +58,67 @@ static int amount79(int end,int y,Amount81 v,int ink,int dollars){
  if(dollars){x-=5;glyph79(x,y,'$',ink);}
  return x;
 }
+// The DOS status strip scrolls through five years in a three-month window.
+// Use the same first week for the strip, selected cell and scrollbar.
+// Coordinates here exclude the wood title bar.
+static void portrait108(int top,const u8 *src){
+ for(int y=0;y<24;y++)for(int x=0;x<24;x++)dot79(8+x,top+y,*src++);
+}
+static void calendar107(void){
+ static const char*const months[]={"JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"};
+ int base=clip(week/4*4,228);
+ int tool=actions72==TOOLS101?cmd72:actions72==HARVEST102?10:actions72==CONTRACT101?5:armed111;
+ portrait108(2,fieldCrop108[G(CROP)]);
+ int preview=tool>=FIRST_CROP110?tool-FIRST_CROP110:pick;
+ portrait108(39,tool>=5&&tool<=10?fieldTool108[tool-5]:fieldCrop108[G(preview)]);
+ for(int i=0;i<16;i++)for(int y=0;y<8;y++)for(int x=0;x<8;x++)
+  dot79(79+9*(i&7)+x,6+9*(i>>3)+y,crp[G(i)][13][8*y+x]);
+ for(int i=0;i<6;i++){
+  const u8 *icon=i<2?(const u8*)(graphics+32*(i?198:440)):inside54[7+i-2];
+  for(int y=0;y<8;y++)for(int x=0;x<8;x++)dot79(158+10*(i%3)+x,6+9*(i/3)+y,icon[y*8+x]);
+ }
+ if(fieldTool72){
+  int x=fieldTool72==1?35:55;
+  for(int i=0;i<20;i++)for(int j=0;j<16;j++)if(!i||i==19||!j||j==15)dot79(x+j,5+i,ink77[3]);
+ }
+ for(int j=0;j<3;j++){
+  const char *name=months[(base/4+j)%12];
+  for(int i=0;i<3;i++)for(int y=0;y<8;y++)for(int x=0;x<8;x++)
+   if(fieldFont108[name[i]-32][y]&(128>>x))dot79(57+64*j+8*i+x,30+y,ink77[6]);
+ }
+ for(int j=0;j<12;j++){
+  int x=38+j*16,c=scheduleCode107[j];
+  const u8 *icon=(unsigned)(c-688)<128?strip107[G((c-688)>>3)][c&7]:
+     (unsigned)(c-832)<16?strip107[G(c-832)][9]:marks107[c==440?0:c==198?1:2];
+  for(int y=0;y<16;y++)for(int u=0;u<16;u++)dot79(x+u,49+y,icon[y*16+u]);
+  // DOS 2D4B0..2D535 draws white text over the tile, staggered by six pixels.
+  if(fieldTool72){
+   int n=weekValue78[j],top=51+6*(j&1);
+   int digits=n>=100?3:n>=10?2:1;
+   for(int i=digits-1;i>=0;i--,n/=10){
+    const u8 *glyph=fieldFont108['0'-32+n%10];
+    int w=digits==3?5:8;
+    for(int y=0;y<7;y++)for(int u=0;u<w;u++)
+     if(glyph[y]&(128>>(w==5?(u*8+4)/5:u)))dot79(x+i*w+u,top+y,ink77[5]);
+   }
+  }
+  if(base+j==NOW)for(int y=40;y<48;y++)for(int u=7;u<=8;u++)dot79(x+u,y,ink77[5]);
+ }
+ int pos=53+(base*149+114)/228;
+ for(int y=0;y<8;y++)for(int x=0;x<13;x++)
+  dot79(pos+x,65+y,ink77[!x||!y?5:x==12||y==7?4:0]);
+ for(int y=0;y<8;y++)for(int x=0;x<56;x++)dot79(80+x,90+y,ink77[x<maturity77?1:0]);
+}
 // DOS CASHFLOW.BMP bands, two columns, 8-pixel DOS rows mapped to 5–6 pixels.
 static void entry80(int side,int row,const char*label,int tone,int known,Amount81 amount,int neg){
- int left=side==1?123:14,end=side==0?121:side==1?226:192;
+ int left=side==1?123:14,end=side==0?121:226;
  int y=2+row*6-(row>=2)-(row>=14);
  int ink=tone==2?ink77[5]:ink77[6];
  for(int j=y;j<y+6;j++)for(int x=left;x<end;x++)dot79(x,j,paper78[tone]);
  label79(left+1,y,label,ink);
  if(tone==2)return;
  if(!known){label79(end-10,y,"--",ink);return;}
- int start=amount79(side==2?161:end-1,y,amount,ink,0);
+ int start=amount79(end-1,y,amount,ink,0);
  if(neg)glyph79(start-4,y,'-',ink);
 }
 static const void*book79(void){

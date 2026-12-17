@@ -32,7 +32,7 @@ static void balance105(void){
  assert(!aircraftCount102()&&F.cash==40000&&a.machinery==17300);
  assert(F.cash+propertyValue105(a)==705776);
  init();N=0;homeField();
- action(1);action(64);action(1);action(1);
+ action(1);action(128);action(64);action(1);action(128);action(1);
  int crop=CROP;
  assert(mode==FIELD&&DEAL==2080&&contracts(crop)==1);
  assert(F.cash==40000&&F.cash+propertyValue105(farmAssets105())==705776);
@@ -75,7 +75,7 @@ static void examine96(void){
  assert(!examineKeys96(0,0)&&mode==MAP&&!sheet);
  seek(x,y);action(1);assert(mode==FIELD);
  assert(examineKeys96(0,0)==0&&mode==FIELD&&examineKeys96(2,2)==2);
- action(2);assert(mode==MAP);
+ action(128);action(2);assert(mode==MAP);
  puts("EXAMINE: hold, release, repeated use, chords, illustration and normal field window OK");
 }
 int main(void){
@@ -109,11 +109,12 @@ int main(void){
   // EVAL meters now use dedicated background pixels at y=6+16*i.
   for(int i=0;i<5;i++)for(int y=0;y<2;y++)for(int x=14;x<24;x++)
    assert(view[(1+i*2+y)*32+x]==(i*2+y)*30+x);
+  for(int i=0;i<8;i++)if(problems75&(1<<i))assert(view[(14+2*(i&1))*32+4+2*(i>>1)]==680+4*i);
   for(int j=0;j<count75;j++){
-   int x=13+2*(j>>1),y=14+2*(j&1);
+   int x=19+2*(j>>1),y=14+2*(j&1);
    assert(view[y*32+x]==712+4*j);
    assert(view[(y+1)*32+x+1]==715+4*j);
-   assert((x+2)*8<=176);
+   assert(x>=16 && x+2<=29);
   }
   u16 expect[640];
   memcpy(expect,view,sizeof(expect));
@@ -135,7 +136,7 @@ int main(void){
   action(1);action(256);
   assert(mode==WEATHER&&L.day==day&&NOW==week0);
   action(2);assert(mode==PAUSE);
-  mode=MAP;action(512);action(64);action(1);action(1);
+  mode=MAP;action(2);action(64);action(1);action(1);
   assert(inWeatherPopup());action(2);assert(inForecast());action(2);
   action(2);assert(mode==MAP);
   if(H.size){

@@ -78,7 +78,7 @@ def option75(i,state):
   a.paste(hi,(0,0,48,3));a.paste(hi,(0,0,3,48))
   a.paste(lo,(0,45,48,48));a.paste(lo,(45,0,48,48))
  return a
-a=panel('EVAL',(1,14,10,4),(12,14,10,4))
+a=panel('EVAL',(1,14,13,4),(16,14,13,4))
 # Leave four pixels above the meters. Their interiors start at y=6.
 for j in range(5):
  a.paste(bmp('evaluate').crop((14,5,64,17)),(6,4+16*j))
@@ -93,14 +93,11 @@ evaluation=bmp('evaluate')
 a.paste(evaluation.crop((185,84,207,92)),(110,82))
 a.paste(evaluation.crop((249,84,279,92)),(164,82))
 for j,s in enumerate(['Problems','Suggested Crops']):
- x=8+j*88
- paste(a,'evaluate',(14,97,146,113),x-2,91,84,11)
- a.paste(a.getpixel((10,30)),(x,92,x+80,101))
- ink75(a,s,x,93,80)
+ x=8+j*120
+ paste(a,'evaluate',(14,97,146,113),x-2,91,108,11)
+ a.paste(a.getpixel((10,30)),(x,92,x+104,101))
+ ink75(a,s,x,93,104)
 paste(a,'evaluate',(286,38,338,50),198,38,36,12)
-# Use the complete 48x24 DOS control. Two 84px panels with 4px gutters
-# keep both 64px icon grids centered, clear of the button and its bevel.
-a.paste(evaluation.crop((288,152,336,176)),(182,103))
 def season75(s):
  im=Image.new('RGB',(32,8),bmp('popup').getpixel((30,30)))
  ink75(im,s,0,0,32)
@@ -118,14 +115,14 @@ paste(a,'sellwndo',(16,2,44,90),10,3,25,68)
 paste(a,'sellwndo',(16,96,32,112),14,71,16,10)
 a.paste(bmp('sellwndo').crop((16,113,32,143)),(14,81))
 paste(a,'sellwndo',(16,176,32,192),14,111,16,10)
-paste(a,'sellwndo',(88,216,176,240),141,123,88,16)
 # Original FUTURES.BMP, keeping the 4 px horizontal step and one
 # separator per week. A 3 px vertical step preserves all 36 grid rows.
 a=panel('HISTORY')
 fut=bmp('futures')
 paste(a,'futures',(13,6,156,171),5,3,128,124)
 a.paste(fut.getpixel((16,18)),(7,5,131,125))
-a.paste(fut.crop((24,8,145,16)),(8,6))
+# All eight ink rows, including the descender of History.
+a.paste(fut.crop((28,10,141,18)),(12,6))
 # Preserve one separator pixel all the way to the last row.
 grid101=fut.getpixel((24,20))
 cell101=fut.getpixel((25,21))
@@ -133,13 +130,12 @@ for y in range(109):
  for x in range(121):
   a.putpixel((8+x,16+y),grid101 if x%4==0 or y%3==0 else cell101)
 a.paste(fut.crop((12,180,114,192)),(8,126))
-box(a,15,17,4,1)
-box(a,19,2,8,8)
-box(a,21,11,8,1)
-box(a,21,13,8,1)
-ink75(a,'Crop',135,80,30)
-ink75(a,'Price',135,96,30)
-a.paste(fut.crop((258,173,306,197)),(184,114))
+box(a,14,17,2,1)
+box(a,17,2,12,12)
+box(a,21,15,8,1)
+box(a,21,17,8,1)
+ink75(a,'Crop',135,112,30)
+ink75(a,'Price',135,128,30)
 def marketName98(s):
  im=Image.new('RGB',(64,8),fut.getpixel((16,18)))
  ink75(im,s.title(),0,0,64)
@@ -173,7 +169,6 @@ a=panel('BAL')
 paper=bmp("cashflow")
 a.paste(paper.resize((240,144),0))
 a.paste(paper.getpixel((193,18)),(14,0,226,136))
-paste(a,'cashflow',(328,184,376,208),196,126,30,12)
 rows('GROWTH',(2,2),(5,3),(9,2),(12,6))
 rows('CONDITIONS',(2,3),(6,2),(9,4),(14,3))
 rows('VALUEWIN',(2,3),(6,4),(11,1),(13,1),(15,2))
@@ -189,6 +184,40 @@ paste(a,'bankterm',(0,0,288,224),0,0,240,144)
 # Clear the whole raster of the original terminal, including its green input rectangle.
 paste(a,'bankterm',(33,22,34,23),29,14,183,79)
 paste(a,'bankterm',(33,22,34,23),30,15,180,76)
+
+# Redraw the legends at native resolution inside the DOS button bevels.
+def bankKeys112(im):
+ glyphs={
+  '0':(14,17,19,21,25,17,14),'1':(4,12,4,4,4,4,14),
+  '2':(14,17,1,2,4,8,31),'3':(30,1,1,14,1,1,30),
+  '4':(2,6,10,18,31,2,2),'5':(31,16,16,30,1,1,30),
+  '6':(6,8,16,30,17,17,14),'7':(31,1,2,4,8,8,8),
+  '8':(14,17,17,14,17,17,14),'9':(14,17,17,15,1,2,12),
+  '?':(14,17,1,2,4,0,4),'C':(14,17,16,16,16,17,14),
+  'R':(30,17,17,30,20,18,17),'E':(31,16,16,30,16,16,31),
+  'P':(30,17,17,30,16,16,16),'A':(14,17,17,31,17,17,17),
+  'Y':(17,17,10,4,4,4,4),'O':(14,17,17,17,17,17,14),
+  'K':(17,18,20,24,20,18,17),'L':(16,16,16,16,16,16,31),
+  'S':(15,16,16,14,1,1,30)}
+ def key(x,y,w,h,label):
+  y-=8
+  face=tuple(pal[36:39])
+  im.paste(face,(x,y,x+w,y+h))
+  im.paste((255,255,255),(x,y,x+w,y+1))
+  im.paste((255,255,255),(x,y,x+1,y+h))
+  im.paste((0,0,0),(x+w-1,y,x+w,y+h))
+  im.paste((0,0,0),(x,y+h-1,x+w,y+h))
+  left=x+(w-6*len(label)+1)//2
+  for n,c in enumerate(label):
+   for j,bits in enumerate(glyphs[c]):
+    for i in range(5):
+     if bits&(16>>i):im.putpixel((left+6*n+i,y+(h-7)//2+j),(0,0,0))
+ for j,row in enumerate(('789C','456?','1230')):
+  for i,c in enumerate(row):key((40,53,66,80)[i],106+j*10,14 if i==2 else 13,10,c)
+ key(120,106,73,15,'REPAY')
+ key(120,121,33,15,'OK')
+ key(153,121,40,15,'CLOSE')
+bankKeys112(a)
 
 # Both moving parts are subrectangles of weather.bmp, never standalone sprites.
 def rim79(im):
@@ -221,10 +250,8 @@ def output74(f,key,images):
  for im in images:print('{'+','.join(map(str,tilebytes(im)))+'},',file=f)
  print('};',file=f)
 
-# The map is drawn between the toolbar and the original Close button.
 a=panel('MINIMAP',(6,2,16,16),(23,2,6,1),(23,5,6,3))
 paste(a,'mapwndo',(8,0,70,153),7,3,38,97)
-paste(a,'mapwndo',(224,200,272,226),184,117,46,20)
 box(a,1,16,4,1)
 
 for name,k in [('ABOUT','about'),('LOGO','lzrdlogo')]:

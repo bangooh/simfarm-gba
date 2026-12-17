@@ -13,7 +13,7 @@ static void editKey(int k,int d,int h){
   return;
  }
  if(k&8){desktop();win=7;return;}
- if(k&512){mode=MAP;return;}
+ if(k&512)return;
  if(inForecast()){
   if(k&2||d>0)editPick=forecastColumn;
   else if(d<0)editPick=14;
@@ -167,6 +167,6 @@ static void playHUD(void){
  else if(mode==CHOICE)text(0,status+1,editPick==12?"D-PAD:SELECT  B:BACK  A:OK":UD ":SELECT    B:BACK    A:OK");
  else if(target)text(0,status+1,"D-PAD:MOVE B:BACK A:FIELD");
  else{
-  text(0,status+1,"L:EDIT B:X");text(11,status+1,ratesText[running]);text(20,status+1,"START:MENU");
+  text(0,status+1,"B:EDIT");text(9,status+1,"R:");text(11,status+1,ratesText[running]);text(20,status+1,"START:MENU");
  }
 }

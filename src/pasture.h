@@ -243,7 +243,7 @@ static int switchResult(int v,int t){
   if(v==177||v==178)return 188+2*(v-177);
   if(v>=188&&v<=191)return v^1;
  }else{
-  if(v==87||v==88)return v==87?124:122;
+  if(v==87||v==88||v==98||v==99)return v==87||v==98?124:122;
   if(v>=122&&v<=125)return v^1;
  }
  return 0;
@@ -269,6 +269,31 @@ static const char* siteError(void){
 static int sitePrice(void){
  return engineering>=14?P(engineering):switchTile(tx*96+ty)?0:supplyCost[N][engineering==5?2:3];
 }
+// Reuse a changed tile slot when switching an existing fixture.
+static int setSwitch106(int tile,int cost){
+ int i=0;
+ while(i<H.links&&(H.switches[i][0]!=tx||H.switches[i][1]!=ty))i++;
+ if(i>=48){alert=5;return 0;}
+ if(cost&&!debit(cost)){alert=6;return 0;}
+ H.switches[i][0]=tx;H.switches[i][1]=ty;H.switches[i][2]=tile;
+ if(i==H.links)H.links++;
+ return 1;
+}
+// DOS handles installed valves before MOVE or EXAMINE. Gates use GATE.
+static int toggleValve106(void){
+ int v=switchTile(tx*96+ty);
+ if((unsigned)(v-122)>=4||workTile(tx,ty)!=v)return 0;
+ if(setSwitch106(v^1,0)){flow();sound=FX_PLOPTOOL;}
+ return 1;
+}
+// MOVE can operate an installed gate, but cannot convert a fence into one.
+static int handGate112(void){
+ int v=switchTile(tx*96+ty);
+ if((unsigned)(v-188)>=4||workTile(tx,ty)!=v)return 0;
+ if(animalAt(tx,ty)>=0||vehicleHere(tx,ty,-1)>=0){alert=13;sound=FX_UHOH;return 1;}
+ if(setSwitch106(v^1,0))sound=FX_PLOPTOOL;
+ return 1;
+}
 static void engineeringKey(int k,int d){
  if(k&2){
   if(engineering<14)mode=EDITBAR;
@@ -281,11 +306,7 @@ static void engineeringKey(int k,int d){
  if(siteError())return;
  int cost=sitePrice();
  if(engineering<14){
-  int i=0;while(i<H.links&&(H.switches[i][0]!=tx||H.switches[i][1]!=ty))i++;
-  if(i>=48){alert=5;return;}
-  int t=switchResult(workTile(tx,ty),engineering);
-  if(!debit(cost)){alert=6;return;}
-  H.switches[i][0]=tx;H.switches[i][1]=ty;H.switches[i][2]=t;if(i==H.links)H.links++;
+  if(!setSwitch106(switchResult(workTile(tx,ty),engineering),cost))return;
  }else{
   if(!debit(cost)){alert=6;return;}
   F.bought[engineering]++;int i=H.siteN++;H.sites[i][0]=engineering;H.sites[i][1]=tx;H.sites[i][2]=ty;
@@ -354,9 +375,10 @@ static void deliveryKey(int k,int d){
     v->pad=0;v->toX=tx;v->toY=ty;delivery=0;
    }
   }else if(delivery==7){
-   sound=0;if(moveCargo54())return;
+   sound=0;if(!held54&&(toggleValve106()||handGate112()))return;
+   if(moveCargo54())return;
    int car=vehicleHere(tx,ty,-1);if(car>=0){delivery=300+car;return;}
-   int i=animalAt(tx,ty);if(i>=0&&!(AN(i).flags&4))delivery=i+8;
+   int i=animalAt(tx,ty);if(i>=0&&!(AN(i).flags&4))delivery=i+8;else alert=12;
   }else if(walkable(tx,ty)){
    AN(delivery-8).x=tx;AN(delivery-8).y=ty;delivery=7;sound=FX_PLOPITEM;
   }
@@ -367,7 +389,9 @@ static void deliveryKey(int k,int d){
  if(deliveryError()||!debit(deliverPrice()))return;
  if(delivery<=4){BOOK81.animals+=deliverPrice();addAnimal(tx,ty,delivery-1);sound=FX_PLOPITEM;}
  else{H.feeders[freeStation()]=(Supply){delivery==5?512:256,tx,ty+(delivery==5?128:0)};sound=FX_PLOPITEM;}
- if(!repeatBuy72||delivery>4)delivery=0;alert=7;
+ // DOS keeps both supply tools selected after each placement.
+ if(delivery<=4&&!repeatBuy72)delivery=0;
+ alert=7;
 }
 static void deliveryView(void){
  int y=ty-Y>10?0:18;clear(y,2);
@@ -384,13 +408,17 @@ static void deliveryView(void){
    text(0,y+1,"B:CANCEL A:DRIVE");return;
   }
   if(delivery==7){
-   int b=hitDepot();if(alert)text(0,y,msg[alert]);
+   int b=hitDepot(),s=stationAt(tx,ty);if(alert)text(0,y,msg[alert]);
    else if(held54>=501)text(0,y,item(24+LOT54(held54-501)));
-   else if(held54>=401)text(0,y,H.feeders[held54-401].ytype&128?"HAY":"TROUGH");
+   else if(held54>=401)text(0,y,"CHOOSE A DESTINATION.");
    else if(held54)text(0,y,item(bin54((held54-1)/12,(held54-1)%12)-1));
+   else if((unsigned)(switchTile(tx*96+ty)-122)<4)text(0,y,"DITCH VALVE");
+   else if((unsigned)(switchTile(tx*96+ty)-188)<4)text(0,y,"GATE");
+   else if(s>=0)text(0,y,H.feeders[s].ytype&128?"HAY":"TROUGH");
    else if(b>=0){int id=bin54(b,cell54(b));text(0,y,id&&id<=41?item(id-1):"EMPTY");}
    else text(0,y,"MOVE");
-   text(0,y+1,!held54?"B:BACK A:PICK UP":"B:CANCEL A:PLACE");return;
+   text(0,y+1,held54?"B:CANCEL A:PLACE":
+    ((unsigned)(switchTile(tx*96+ty)-122)<4||(unsigned)(switchTile(tx*96+ty)-188)<4)?"B:BACK A:TOGGLE":"B:BACK A:PICK UP");return;
   }
   text(0,y,delivery==7?"MOVE":label[17+AN(delivery-8).sp]);
   if(delivery>=8&&!walkable(tx,ty))text(18,y,"BLOCKED");

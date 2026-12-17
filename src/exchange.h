@@ -40,8 +40,9 @@ static int marketCell101(int price,int base){
 }
 static void exchangeView(void){
  head("MARKET VALUE");
- number(15,17,contracts(row));
- number(21,13,marketPrice98(row));
+ ring78(136+24*(row%4),16+24*(row/4),24,24);
+ number(14,17,contracts(row));
+ number(21,17,marketPrice98(row));
  text(1,19,UD LR ":CROP           B:CLOSE");
  marketDirty98=1;
 }

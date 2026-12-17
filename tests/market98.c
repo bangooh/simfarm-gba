@@ -6,6 +6,7 @@
 
 static void marketScreen98(int i){
  assert(mode==MARKET&&sheet==BG74_HISTORY&&row==i&&!fileCrop90&&!confirmCrop90);
+ assert(nr78==1&&rings78[0].x==136+24*(i%4)&&rings78[0].y==16+24*(i/4)&&rings78[0].w==24&&rings78[0].h==24);
 }
 int main(void){
  static const int prices[]={12987,7904,3032,3040,2970,5784,1925,3822,2586,4213,8384,5665,3990,13296,9135,4648};

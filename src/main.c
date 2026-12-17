@@ -37,7 +37,7 @@ static int mode,part,row,card,alert,ui,sound;
 #define Q(i) ((EXTRA.fresh?0:stock[N][i][0])+F.bought[i]-L.consumed[i])
 static const u8 home[]={35,21,61,48,25,19,21,20,17,30,35,24,43,24,65,40};
 enum {MAP,FIELD=2,LOAD=9,MARKET=14,SILOS=19,REPORT=21,WEATHER,PAUSE,CATALOG=28,ATLAS,LEDGER,BANK,EDITBAR,CHOICE,EXPERT,REMODEL,EXAM72,ABOUT77,LOGO77};
-static int actions72,cmd72;
+static int actions72,cmd72,armed111;
 static int layer72,mx72,my72,dirty72,mapHelp72,fieldTool72,inspectId72,inspectIndex101,pic72,event72,examTile72,repeatBuy72,bankDigit72;
 static int atlasFocus98; // 0 selects the map type, 1 moves the EDIT frame or a PROPERTY parcel.
 static int auto75,due75[8],voteTicks75;
@@ -216,9 +216,6 @@ static void clear(int y,int h){for(int a=y*32;a<(y+h)*32;a++)view[a]=880;}
 static void head(const char*s){
  int x=27;for(u32 n=F.cash;n>=10;n/=10)x--;text(1,0,s);money(x,0,F.cash);
 }
-static void icon(int x,int y){
- for(int i=0;i<4;i++)view[(y+(i>>1))*32+x+(i&1)]=944+i;
-}
 static int temperature(int);
 static int windowRoot;
 static int sellHerd;
@@ -242,6 +239,11 @@ static void queue72(int id){
 // cropped fields, service overlays, and the three fixed HUD lines.
 static int airScroll,scrollX,scrollY;
 static int groundReady97,groundStep97;
+static int editMove112(void){
+ return mode==MAP&&!jet.screen&&!contestBox&&!JOBS.vote&&!JOBS.loanLost&&
+  (tool||target||engineering==5||engineering==7||blueprint||
+   (delivery>=5&&delivery!=BUY_STORE101));
+}
 static int plainMap97(void){
  return mode==MAP&&!jet.screen&&!contestBox&&!tool&&!engineering&&
         !blueprint&&!delivery&&!target&&!JOBS.vote&&!JOBS.loanLost;
@@ -260,7 +262,7 @@ static void rawView(void){
  }else for(int j=0;j<20;j++)for(int i=0;i<30;i++)view[j*32+i]=workTile(X+i,Y+j);
  // Only cache the ground. Redraw changing structures, crops and HUD after
  // reusing overlapping cells. Other render paths invalidate this snapshot.
- groundReady97=plainMap97();
+ groundReady97=plainMap97()||(editMove112()&&!drag);
  if(jet.screen==2||groundReady97)for(int i=0;i<640;i++)menuGround[i]=view[i];
  if(mode==MAP||mode==LOAD||mode==FIELD||mode==PAUSE||mode==CHOICE||mode==EDITBAR){paintEstate();paintBeds();paintHouse();venueCells();drawAircraft();interior54();drawStations(X,Y,0,20);}
  if(cacheMode){for(int k=0;k<640;k++)menuGround[k]=view[k];menuCached=1;}
@@ -402,6 +404,9 @@ void action(int k){
  else if(mode==MAP){
   int x0=X,y0=Y;
   mapKey(k,d);
+  if(editMove112()&&!drag&&(k&240)&&!(k&~240)&&groundReady97&&!sheet){
+   scrollX=X-x0;scrollY=Y-y0;groundStep97=1;
+  }
   if(move97&&mode==MAP){
    if(x0==X&&y0==Y){
     // A cursor is a sprite. Only the depot hint can change on this step.

@@ -78,10 +78,16 @@ restoreVideo90:
   if(flying81&&jet.screen!=2)t=0;
   else if(jet.screen==2)t=pilotInput(k,last);
   else if(k&240){
-   // Keep the existing hold delay and repeat period on a slow MAP redraw.
-   int step=mode==ATLAS&&atlasFocus98&&layer72!=1?delta81:1;
+   // Tool redraws span several refreshes. Use elapsed VBlanks to avoid
+   // slowing down held movement, without replaying any button edges.
+   int edit112=editMove112()&&!sheet;
+   int step=edit112||(mode==ATLAS&&atlasFocus98&&layer72!=1)?delta81:1;
    if(t&240)repeat=16;
-   else if((repeat-=step)<=0){repeat=4;if(!inForecast())t|=k&240;}
+   else if((repeat-=step)<=0){
+    if(edit112)repeat=5+(repeat<-4?-4:repeat);
+    else repeat=4;
+    if(!inForecast())t|=k&240;
+   }
   }
   if(mode==MAP&&sheet==BG74_VOTE&&JOBS.vote){
    if(t&2)pressed75=0;
@@ -226,8 +232,9 @@ restoreVideo90:
     if(sheet==21)bg=airPanel80();
     airDirty80=0;
     if(meterDirty79&&mode==FIELD&&sheet==19){
-     const u8*base79=bg;routesDirty=1;
-     for(int i=0;i<34560;i++)packedBank[i]=base79[i];
+     const Word91*base79=bg;routesDirty=1;
+     for(int i=0;i<34560/4;i++)((Word91*)packedBank)[i]=base79[i];
+     calendar107();
      static const u8 cx79[]={33,74,115,166,208};
      for(int i=0;i<5;i++)for(int y=0;y<20;y++)for(int x=0;x<35;x++)
       dot79(cx79[i]-17+x,103+y,face79[meters[i]][y*35+x]);
@@ -239,7 +246,7 @@ restoreVideo90:
     if(sheet==1){
      routesDirty=1;
      for(int i=0;i<34560;i++)packedBank[i]=((const u8*)shopFrame)[i];
-     panelText79(180,69,"PRICE");panelText79(172,93,"OWN");
+     panelText79(180,77,"PRICE");panelText79(172,109,"OWN");
      bg=packedBank;
     }
     if(sheet==BG74_LOGO){bg=credits78[creditPage78];oldPage78=creditPage78;}
@@ -292,39 +299,7 @@ restoreVideo90:
    dma(0x6000000+740*64,thumb72[66],18*32);
    dma(0x600aa00,thumb72[portrait],18*32);
   }else if(sheet==1||portrait>=0)dma(mode==EXAM72?0x6000000+EXAM_PHOTO96*64:0x600aa00,pictures[sheet==1?art:portrait],1920);
-  if(mode==FIELD&&sheet==19){
-   for(int j=0;j<12;j++)if(view[8*32+1+2*j]==708+j){
-    int phase=schedulePhase102[j];
-    dma(0x6000000+(708+j)*64,crp[G(phase>>3)][4+(phase&7)],32);
-   }
-   dma(0x6000000+732*64,inside54[7],128);
-   if((actions72==TOOLS101&&cmd72==5)||actions72==CONTRACT101){
-    dma(0x6000000+736*64,sign72[655-539],128);
-   }else if((actions72==TOOLS101&&cmd72==10)||actions72==HARVEST102){
-    dma(0x6000000+736*64,sign72[659-539],128);
-   }else if(actions72==TOOLS101&&cmd72>=6){
-    static const u8 tools102[]={631-539,603-539,619-539,623-539};
-    dma(0x6000000+736*64,sign72[tools102[cmd72-6]],128);
-   }else dma(0x6000000+736*64,crp[G(pick)],128);
-   volatile u16*selectedTick=(volatile u16*)(0x6000000+759*64);
-   for(int k=0;k<32;k++){int a=tick72[0][k*2],b=tick72[0][k*2+1];selectedTick[k]=(a==13?2:a==2?1:a)+256*(b==13?2:b==2?1:b);}
-   for(int j=0;j<16;j++)dma(0x6000000+64*(740+j),crp[G(j)][13],32);
-   dma(0x6000000+756*64,graphics+440*32,32);dma(0x6000000+757*64,graphics+198*32,32);dma(0x6000000+758*64,graphics+209*32,32);
-  }
   if(sheet==19){
-   if(fieldTool72)for(int j=0;j<12;j++)dma(0x6000000+64*(780+2*j),digits78[weekValue78[j]],64);
-   for(int m=0;m<2;m++){
-    int x0=m?185:38;
-    for(int y=6;y<26;y++)for(int x=x0;x<x0+16;x++)if(y==6||y==25||x==x0||x==x0+15){
-     int off=((y/8)*30+x/8)*64+8*(y&7)+(x&7);
-     volatile u16*p=(volatile u16*)(0x6000000+(off&~1));
-     int shift=8*(off&1);
-     *p=(*p&~(255<<shift))|((fieldTool72==m+1?ink77[3]:field72[0][off])<<shift);
-    }
-   }
-   volatile u16*bar=(volatile u16*)(0x6000000+760*64);
-   for(int x=0;x<56;x+=8)for(int y=0;y<8;y++)for(int k=x;k<x+8;k+=2)
-    *bar++=ink77[k<maturity77?1:0]|(ink77[k+1<maturity77?1:0]<<8);
    dma(0x6000000+767*64,sign72[96+4*quality77],128);
   }
 
@@ -399,7 +374,8 @@ restoreVideo90:
    dma(0x6017800,flightPic[jet.dir],128);
    oam[0]=0x2000|(((ty-Y)*8-4)&255);oam[1]=0x4000|(((tx-X)*8-4)&511);oam[2]=960;
   }else if(!sheet&&mode==MAP&&!jet.screen){
-   int off=shape101?3:-1;
+   // Centre the hand on the 8px selection, not on the next tile.
+   int off=(shape101==1||shape101==5)?-4:shape101?3:-1;
    if(tx-X==29&&off>0)off=0;
    oam[0]=((ty-Y)*8+off)&255;oam[1]=0x4000|(((tx-X)*8+off)&511);oam[2]=0;
   }else oam[0]=512;
@@ -411,7 +387,7 @@ restoreVideo90:
   if(mode==EXAM72&&inspectId72==94){
    Animal*a=&AN(inspectIndex101);
    int t=a->sp*8+a->h+(a->age>adultWeeks[a->sp]?478:0);
-   int off=4*(++used);oam[off]=0x2000|76;oam[off+1]=24;oam[off+2]=4+2*t;
+   int off=4*(++used);oam[off]=0x2000|84;oam[off+1]=24;oam[off+2]=4+2*t;
   }
   for(int j=0;j<nr78;j++){
    Ring78 q=rings78[j];
@@ -511,7 +487,7 @@ restoreVideo90:
      Animal*a=&AN(j);x=a->x-ox;y=a->y-oy;t=a->sp*8+a->h+(a->age>adultWeeks[a->sp]?478:0);
      if((a->flags&4)&&(open54()<0||depotFor(a->x,a->y)!=open54()))continue;
     }else{
-     Supply*s=H.feeders+j-H.size;if(!s->qty||s->ytype<128)continue;
+     Supply*s=&H.feeders[j-H.size];if(!s->qty||s->ytype<128)continue;
      x=s->x-ox;y=(s->ytype&127)-oy;t=s->qty>409?32:s->qty>=308?33:34;
     }
     if((unsigned)x>=30||(unsigned)y>=20)continue;

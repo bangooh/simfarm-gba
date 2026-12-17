@@ -31,9 +31,9 @@ static void catalogView(void){
  s=i>=25?notes[G(buyChoice)][line]:about[i][line];if(!*s)break;
  }while(y<=16);
 
- dollars79(28,11,P(i));int stockQty=Q(i);
+ dollars79(28,12,P(i));int stockQty=Q(i);
  if(buyTab==BUY_ANIMALS){stockQty=0;for(int j=0;j<H.size;j++)if(AN(j).sp==buyChoice)stockQty++;}
- rightNumber79(28,14,stockQty);
+ rightNumber79(28,16,stockQty);
  for(int j=32;j<19*32;j++)if(view[j]>=880&&view[j]<944)view[j]-=280;
  if(alert)text(0,19,msg[alert]);
  else for(int x=0;x<30;x++)view[19*32+x]=570+x;
