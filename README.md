@@ -1,4 +1,4 @@
-# SimFarm GBA · 0.9.0 R115
+# SimFarm GBA · 0.9.0 R117
 
 [한국어 사용법](README.ko.md) · [External tools and notices](NOTICE.md)
 
@@ -62,7 +62,7 @@ On macOS the host audio renderer uses Clang when available. You may need the App
 In the examples below, replace `python` with `.venv/bin/python` on macOS or Linux and `.\.venv\Scripts\python.exe` on Windows. Choose a new output name. The builder protects existing ROMs and matching `.sav` files.
 
 ~~~sh
-python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R115.gba"
+python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R117.gba"
 ~~~
 
 If the game is in a folder or you keep the tools elsewhere, you can specify their paths directly.
@@ -89,10 +89,10 @@ The builder checks each required file by size and SHA-256. The supported English
 
 Use a single installation. Filenames are case-insensitive and the ZIP can have an enclosing folder. Extra files and personal saves are ignored. Modified or mixed installations fail validation. ZIPs must be unencrypted, stored or deflated and at most 32 MiB. Both input types have a limit of 8,192 entries.
 
-The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.0 reference of **12,016,980 bytes** and this SHA-256 digest.
+The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.0 reference of **12,051,284 bytes** and this SHA-256 digest.
 
 ~~~text
-8a3433cf83284102e10e7003bc6ea38864289644b59e2cc99bfc2a64aa4fc9c1
+0afe1de6bffab40d053d75353dacd3a8b9b203f910599c9edde15b76529ddc8c
 ~~~
 
 Use **128 KiB Flash**. 0.9.0 keeps the S102 format introduced in R102. Choose **START → FILE → LOAD GAME** to load a farm saved with 0.9.0.

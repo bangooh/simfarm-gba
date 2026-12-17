@@ -287,6 +287,15 @@ for chunk in range(0,len(credit),12):
   ink75(band,line.strip(),0,0,132)
   a.paste(band.resize((128,5),Image.Resampling.LANCZOS),(82,40+5*j))
  pages.append(a)
+# Append the GBA acknowledgments after the complete DOS credit sequence.
+a=base78.copy()
+a.paste(back78,(26,43,214,102))
+a.paste(a.crop((16,100,26,101)).resize((10,59),0),(16,43))
+for y,line in [(42,'Special thanks to'),(51,'Team MUPUNG'),
+               (64,'Very special thanks to'),(73,'Camilla and Marie Stella'),
+               (88,'GBA port by Bangoo')]:
+ ink75(a,line,26,y,188)
+pages.append(a)
 def small78(t):
  im=Image.new('RGB',(16,8),swatches[1])
  ink75(im,str(t),0,0,16)

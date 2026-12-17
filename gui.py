@@ -217,7 +217,7 @@ class Builder:
     def save_as(self):
         path = filedialog.asksaveasfilename(
             parent=self.root, title=self.text("save"), defaultextension=".gba",
-            filetypes=[("GBA", "*.gba")], initialfile="SimFarm-0.9.0-R115.gba", confirmoverwrite=False,
+            filetypes=[("GBA", "*.gba")], initialfile="SimFarm-0.9.0-R117.gba", confirmoverwrite=False,
         )
         if path:
             self.paths["target"].set(path)
