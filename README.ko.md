@@ -1,4 +1,4 @@
-# SimFarm GBA · 0.9.0 R115
+# SimFarm GBA · 0.9.0 R117
 
 [English](README.md) · [외부 도구와 고지](NOTICE.md)
 
@@ -62,7 +62,7 @@ macOS에서는 음악 변환기를 컴파일할 때 Clang을 우선 사용하므
 아래 예시의 `python`은 macOS와 Linux에서 `.venv/bin/python`, Windows에서 `.\.venv\Scripts\python.exe`로 바꾸세요. 같은 이름의 롬이나 `.sav` 파일이 있으면 기존 파일을 보호하기 위해 빌드를 중단하므로 새 이름을 지정하세요.
 
 ~~~sh
-python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R115.gba"
+python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.0-R117.gba"
 ~~~
 
 설치 폴더에서 게임을 읽거나 도구를 다른 위치에 보관했다면 경로를 직접 지정할 수 있습니다.
@@ -94,10 +94,10 @@ python build.py "DOS Games/SimFarm" --opl3 "Nuked-OPL3" --header "gbafix.c" -o "
 
 설치본 한 벌만 지정하세요. 파일명은 대소문자를 구분하지 않으며 ZIP 안에 상위 폴더가 있어도 됩니다. 개인 세이브와 부가 파일은 건너뜁니다. 필수 파일이 수정되었거나 여러 설치본이 섞여 있으면 검증에 실패합니다. ZIP은 암호가 없고 무압축 또는 Deflate 방식으로 만든 32 MiB 이하 파일을 사용하세요. ZIP과 폴더 모두 최대 8,192개 항목을 지원합니다.
 
-변환 데이터는 임시 폴더에서 만들고 게임 엔진은 ARM7TDMI용으로 컴파일합니다. 기본 빌드는 0.9.0 기준 크기 **12,016,980바이트**와 아래 SHA-256이 모두 일치해야 롬을 저장합니다.
+변환 데이터는 임시 폴더에서 만들고 게임 엔진은 ARM7TDMI용으로 컴파일합니다. 기본 빌드는 0.9.0 기준 크기 **12,051,284바이트**와 아래 SHA-256이 모두 일치해야 롬을 저장합니다.
 
 ~~~text
-8a3433cf83284102e10e7003bc6ea38864289644b59e2cc99bfc2a64aa4fc9c1
+0afe1de6bffab40d053d75353dacd3a8b9b203f910599c9edde15b76529ddc8c
 ~~~
 
 저장 방식은 **Flash 128 KiB**입니다. R102에서 도입한 S102 저장 형식을 유지합니다. 0.9.0에서 저장한 농장은 **START → FILE → LOAD GAME**에서 불러옵니다.
