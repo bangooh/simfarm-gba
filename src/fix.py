@@ -22,7 +22,7 @@ assert found
 logo=Path('header.bin').read_bytes()
 assert len(logo)==156
 d[4:160]=logo
-d[160:179]=b'SIMFARM R105BSF600\x96'
+d[160:179]=b'SIMFARM0.9.0BSF600\x96'
 d[189]=(-sum(d[160:189])-25)&255
 p.write_bytes(d)
 assert len(d)<=32*1024*1024

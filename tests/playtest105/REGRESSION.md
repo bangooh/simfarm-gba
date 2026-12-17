@@ -17,7 +17,7 @@ To restrict the run to individual input paths, append their names to the first c
 
 ## Interpret the output
 
-The full suite uses 25 input paths for 26 checks. Prints marked CHECK indicate a difference from the R105 target. The R104 baseline intentionally fails several checks. Each case produces a key sequence, state checkpoints, PNG files and an isolated save in the output directory. hash.txt identifies the ROM and results.json records each verdict. Key M means START and S means SELECT. A normal tap lasts 9 frames followed by 29 released frames. The lower-case w introduces a wait and the plus sign introduces a hold. IFSTOP, EVENT and CONFIRM tap buttons conditionally to handle the current speed, a wind notification and the overwrite question.
+The full suite uses 25 input paths for 26 checks. Prints marked CHECK indicate a difference from the 0.9.0 target. The R104 baseline intentionally fails several checks. Each case produces a key sequence, state checkpoints, PNG files and an isolated save in the output directory. hash.txt identifies the ROM and results.json records each verdict. Key M means START and S means SELECT. A normal tap lasts 9 frames followed by 29 released frames. The lower-case w introduces a wait and the plus sign introduces a hold. IFSTOP, EVENT and CONFIRM tap buttons conditionally to handle the current speed, a wind notification and the overwrite question.
 
 | Report item | Tested behavior |
 | --- | --- |

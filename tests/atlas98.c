@@ -181,7 +181,7 @@ static void navigation104(void){
  action(1);action(16);liveAtlas(1);frame104(1,0,0,0);
  action(1);assert(mode==MAP&&X==1&&tx==1&&Y==0&&ty==0);
  init();seek(95,95);fromMenu98();liveAtlas(0);frame104(66,76,4,3);
- printf("R105: EDIT startup, measured 26x17 or 30x17 frame, %d edge stops, single-tile preview, B rollback, A commit, reopen and traffic cache OK\n",count);
+ printf("0.9.0: EDIT startup, measured 26x17 or 30x17 frame, %d edge stops, single-tile preview, B rollback, A commit, reopen and traffic cache OK\n",count);
 }
 int main(void){
  init();startup98();layers98();property98();corners98();atlasPixels102();navigation104();

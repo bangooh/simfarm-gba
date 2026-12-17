@@ -192,7 +192,7 @@ class Builder:
 
     def translate(self, language):
         self.language = language
-        self.root.title(self.text("title") + "  ·  R105")
+        self.root.title(self.text("title") + "  ·  0.9.0")
         for widget, key in self.labels:
             widget.configure(text=self.text(key))
         self.state.configure(text=self.text(self.status))
@@ -217,7 +217,7 @@ class Builder:
     def save_as(self):
         path = filedialog.asksaveasfilename(
             parent=self.root, title=self.text("save"), defaultextension=".gba",
-            filetypes=[("GBA", "*.gba")], initialfile="SimFarm-R105.gba", confirmoverwrite=False,
+            filetypes=[("GBA", "*.gba")], initialfile="SimFarm-0.9.0.gba", confirmoverwrite=False,
         )
         if path:
             self.paths["target"].set(path)

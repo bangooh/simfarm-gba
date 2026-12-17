@@ -1,4 +1,4 @@
-"""Create R105's crop header in the temporary build using the validated DOS data."""
+"""Create the crop header in the temporary build using the validated DOS data."""
 from read import z
 from pathlib import Path
 
