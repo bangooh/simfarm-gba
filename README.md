@@ -1,3 +1,5 @@
+[![Watch the SimFarm GBA 0.9.1 showcase on YouTube](https://i.ytimg.com/vi/z-iSwasPhq4/maxresdefault.jpg)](https://youtu.be/z-iSwasPhq4)
+
 # SimFarm GBA · 0.9.1
 
 [한국어 사용법](README.ko.md) · [External tools and notices](NOTICE.md)
