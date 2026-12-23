@@ -14,8 +14,8 @@ import toolchain
 from src.version import ROM_HEADER, ROM_NAME, VERSION
 
 ROOT = Path(__file__).resolve().parent
-ROM_SHA = "ee8968115f8e2d183e73e70ed25593d1e4b84e0c1c2dee997ae16e0bfc049a5e"
-ROM_SIZE = 12051284
+ROM_SHA = "108d62c4a6eb09f81eaf8c750620423c9987408fbadf9a9b9bf5a659927f06cd"
+ROM_SIZE = 12053308
 GENERATED = {"regiondata93.h", "climate93.h", "audio.h", "db.h", "frames74.h", "content54.h", "titledata.h", "rom.h",
              "flightdata.h", "townart.h", "worlddata.h", "crop_files90.h"}
 
@@ -143,7 +143,7 @@ def build(args):
             cc_test = shutil.which("clang")
             if not cc_test:
                 raise ValueError("--qa requires Clang with UndefinedBehaviorSanitizer")
-            for test in ("bank93", "regiontest93", "report93", "save93", "crop97", "map97", "atlas98", "market98", "buy98", "edit101", "haz101", "schedule101", "purchase101", "air102", "routes102", "terrain102map", "parity102", "sim102long", "routes103", "haz103", "schedule103", "map103", "housetax103", "sfx103actions", "mixer103"):
+            for test in ("bank93", "regiontest93", "report93", "save93", "red6", "crop97", "map97", "atlas98", "market98", "buy98", "edit101", "haz101", "schedule101", "purchase101", "air102", "routes102", "terrain102map", "parity102", "sim102long", "routes103", "haz103", "schedule103", "map103", "housetax103", "sfx103actions", "mixer103"):
                 print("Checking " + test, flush=True)
                 exe = work / (test + (".exe" if os.name == "nt" else ""))
                 run(cc_test, "-O1", "-fsanitize=undefined", "-fno-sanitize-recover=all",

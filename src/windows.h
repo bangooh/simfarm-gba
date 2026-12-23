@@ -77,6 +77,7 @@ static void loadDialog(void){
         error84==1?(foreign90?"OTHER CROP DATA ON FLASH":"EMPTY SLOT"):error84==2?"SAVE FAILED":error84==3?"LOAD FAILED":
         confirm84?(writing84?"OVERWRITE THIS SLOT?":
                    bootLoad93?"LOAD THIS FARM?":"LOSE UNSAVED CHANGES?"):"* CHECK ON LOAD");
+  if(error84>=2&&error84<=4&&redError)number(16,12,redError);
   if(error84>=4){
    text(3,14,writing84?"WRITES DISABLED":"LOAD UNAVAILABLE");text(3,15,"B:BACK");
   }else if(confirm84){

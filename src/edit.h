@@ -148,7 +148,8 @@ static void playHUD(void){
   text(5,sky,"FORECAST");text(15,sky,"B:BACK A:OPEN");
  }else if(mode==CHOICE){
   text(5,sky,editNames[editPick]);text(19,sky,"B:BACK A:OK");
- }else if(alert)text(1,sky,msg[alert]);
+ }else if(alert==2&&redError)number(text(1,sky,"SAVE ERROR "),sky,redError);
+ else if(alert)text(1,sky,msg[alert]);
  else if(mode==MAP&&!target&&hitDepot()>=0)text(5,sky,"A:EXAMINE");
  else if(target){text(0,sky,label[21+popupPick]);text(15,sky,"B:BACK A:FIELD");}
  else{

@@ -1,6 +1,6 @@
 """Shared release identifiers for the GBA header, title and build tools."""
 
-VERSION = "0.9.1"
+VERSION = "0.9.2"
 ROM_NAME = f"SimFarm-{VERSION}.gba"
 ROM_HEADER = f"SIMFARM{VERSION}".encode("ascii").ljust(12, b"\0") + b"BSF600\x96"
 
