@@ -12,6 +12,8 @@ SECTIONS {
   __savecode_start = .; *(.savecode*) . = ALIGN(4); __savecode_end = .;
  }
  __savecode_src = LOADADDR(.savecode);
+ __red_image = __savecode_src + (redKernel - __savecode_start);
+ ASSERT(redKernelEnd-redKernel==192,"DRED06 IWRAM ABI")
  ASSERT(__fast_end<=__savecode_start,"IWRAM overlap")
  ASSERT(__savecode_end<=0x03006000,"save code touches stack")
  /DISCARD/ : { *(.ARM.exidx*) *(.ARM.extab*) }

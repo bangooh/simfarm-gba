@@ -1,19 +1,15 @@
 // Three logical saves in four 32 KiB pages. A page never crosses a bank.
-// Byte 0 is committed last. The previous page stays live until verified.
+// The header sector is committed last. The previous page stays live until verified.
 enum { PAGE84=32768, HDR84=28, SLOT102=0x32303153 };
 static int active84,pick84,writing84,confirm84,error84;
 typedef struct {int page;u32 seq,farm,cash;} Entry84;
 static Entry84 entries84[3];
-static const volatile u8*page84(int i){
-#ifdef HOSTCHECK
- return flash84+i*PAGE84;
-#else
- bank(i>>1);return FLASH+(i&1)*PAGE84;
-#endif
+static volatile u8 *page84(int i){
+ return redRead(i>>1)+(i&1)*PAGE84;
 }
 static void restore84(void){
 #ifndef HOSTCHECK
- bank(0);
+ redBank(0);
 #endif
 }
 static int header84(const volatile u8*p){
@@ -152,25 +148,107 @@ static int farmWire93(const volatile u8*src,int id){
 }
 // A foreign crop set may not be overwritten.
 static int foreign90;
-static SAVEFAST91 int program84(int page,int n){
- const u8*data=packedBank;
-#ifdef HOSTCHECK
- u8*p=flash84+page*PAGE84;
- for(int i=0;i<PAGE84;i++)p[i]=255;
- for(int i=n-1;i>=0;i--){if(fail84&&i<fail84)return 0;p[i]=data[i];}
-#else
- int base=(page&1)*PAGE84;bank(page>>1);
- for(int i=0;i<n;i+=4096){
-  cmd(0x80);FLASH[0x5555]=0xaa;FLASH[0x2aaa]=0x55;FLASH[base+i]=0x30;
-  if(!poll(base+i,255))return 0;
+// Four fixed envelopes replace Diablo's two generations. Never index an
+// array with a value read back from the bus after it was validated.
+// A short record (including the optional name) has erased padding in
+// sector zero. Commit that padding last, so a cut after the payload and
+// before the sector finishes cannot expose a half-written name. When
+// the sector is full the record itself covers the end of the sector.
+enum { LABEL90=16, RED_DONE=6 };
+static int redHasPadding(u32 length){return length<RED_SECTOR-LABEL90;}
+static int redComplete(const volatile u8 *p,u32 length){
+ if(!redHasPadding(length))return 1;
+ u8 last;
+ redCopy(p+RED_SECTOR-1,&last,1);
+ return last==RED_DONE;
+}
+typedef struct {u8 h[4][BODY93];unsigned mask;} RedView;
+static void redInspect(RedView *v){
+ v->mask=0;
+ for(int i=0;i<4;i++){
+  const volatile u8*p=page84(i);u8*h=v->h[i];
+  redCopy(p,h,BODY93);
+  u32 n=read32(h+4);
+  if(read32(h)==SLOT102&&n>BODY93&&n<=PAGE84&&read32(h+16)<3&&read32(h+20)<8&&
+     redHash(p+12,n-12)==read32(h+8)&&redComplete(p,n))v->mask|=1u<<i;
  }
- for(int i=n-1;i>=0;i--){
-  if(data[i]==255)continue;
-  cmd(0xa0);FLASH[base+i]=data[i];if(!poll(base+i,data[i]))return 0;
+}
+static int redScan(RedView *view){
+ RedView next;
+ redError=0;
+ redInspect(view);
+ unsigned seen=view->mask;
+ for(int pass=1;pass<=4;pass++){
+  redInspect(&next);
+  seen|=next.mask;
+  if(view->mask==seen&&next.mask==seen){
+   if(!redCompare((const u8*)&view->h,(const u8*)&next.h,sizeof next.h)){restore84();return 1;}
+   if(pass==4)redError=911;
+  }else if(pass==4)redError=910;
+  *view=next;
  }
+ restore84();return 0;
+}
+// Decode only a checked RAM snapshot. The compressed rollback and one
+// variable-sized farm share the pathfinding workspace and never overlap.
+static const u8 *redStage(int pg,const u8*h,unsigned backup){
+ u32 n=read32(h+4);
+ if(backup>BANK_BYTES||n>BANK_BYTES-backup){redError=916;return 0;}
+ u8*out=packedBank+backup;
+ for(int pass=0;pass<3;pass++){
+  redCopy(page84(pg),out,n);
+  if(!redCompare(out,h,BODY93)&&header84(out))return out;
+ }
+ redError=913;return 0;
+}
+static int redMatch(int pg,unsigned off,unsigned n){
+ const volatile u8*p=page84(pg);
+#ifndef HOSTCHECK
+ if(off)(void)redByte(p+off-1);
 #endif
- const volatile u8*q=page84(page);
- for(int i=0;i<n;i++)if(q[i]!=data[i])return 0;
+ return !redCompare(p+off,packedBank+off,n);
+}
+// The other 64 KiB bank and the other half of this bank are both live
+// storage for independent slots. Neither should change during a save.
+typedef struct {u32 other,sibling;} RedPeers;
+static RedPeers redPeers(int page){
+ RedPeers r;
+ r.other=redHash(redRead((page>>1)^1),65536);
+ r.sibling=redHash(page84(page^1),PAGE84);
+ return r;
+}
+static int redUnchanged(int page,RedPeers before){
+ RedPeers after=redPeers(page);
+ return before.other==after.other&&before.sibling==after.sibling;
+}
+static int program84(int page,int n){
+ int limit=(n+RED_SECTOR-1)&~(RED_SECTOR-1);
+ if(n<=BODY93||limit>PAGE84)return 0;
+ u8*data=packedBank;
+ for(int i=n;i<limit;i++)data[i]=255;
+ if(redHasPadding(read32(data+4)))data[RED_SECTOR-1]=RED_DONE;
+ int first=page*(PAGE84/RED_SECTOR);
+ RedPeers peers=redPeers(page);
+ u32 headerHash=streamHash(data,RED_SECTOR);
+ for(int off=RED_SECTOR;off<limit;off+=RED_SECTOR){
+  if(redMatch(page,off,RED_SECTOR)&&redMatch(page,off,RED_SECTOR))continue;
+  if(!redSector(first+off/RED_SECTOR,data+off))return 0;
+ }
+ if(streamHash(data,RED_SECTOR)!=headerHash||!header84(data)){redError=914;return 0;}
+ if(limit>RED_SECTOR){
+  int good=0;
+  for(int i=0;i<5&&good<2;i++)
+   good=redMatch(page,RED_SECTOR,limit-RED_SECTOR)?good+1:0;
+  if(good<2){redError=good?925:922;return 0;}
+ }
+ if(!redUnchanged(page,peers)){redError=923;return 0;}
+ if(!redSector(first,data))return 0;
+ // Recover one transient mismatch only on two complete subsequent reads.
+ if(!redMatch(page,0,limit)&&(!redMatch(page,0,limit)||!redMatch(page,0,limit))){
+  redError=915;return 0;
+ }
+ if(!redUnchanged(page,peers)){redError=924;return 0;}
+ redError=0;
  return 1;
 }
 // In-memory rollback covers all simulation arrays and their current digest.
@@ -192,10 +270,11 @@ static Checked85 checkedPage85(const volatile u8*p,int status){
 static u8 pending91[3];
 static int preview91(void){
  foreign90=0;
+ RedView view;if(!redScan(&view))return 0;
  for(int j=0;j<3;j++){entries84[j]=(Entry84){.page=-1};pending91[j]=0;}
  for(int i=0;i<4;i++){
-  const volatile u8*p=page84(i);
-  if(!header84(p)){checked85[i].status=0;continue;}
+  if(!(view.mask&(1u<<i))){checked85[i].status=0;continue;}
+  const u8*p=view.h[i];
   Checked85 key=checkedPage85(p,0),*old=checked85+i;
   int status=old->hash==key.hash&&old->format==key.format&&old->length==key.length?old->status:0;
   if(!status&&read32(p+HDR84)!=V81){foreign90=1;continue;}
@@ -210,26 +289,30 @@ static int preview91(void){
 }
 static int scan84(void){
  int backup=0;foreign90=0;
- for(int j=0;j<3;j++)pending91[j]=0;
- for(int j=0;j<3;j++)entries84[j]=(Entry84){.page=-1};
+ RedView view;if(!redScan(&view))return 0;
+ Entry84 scanned[3];
+ for(int j=0;j<3;j++)scanned[j]=(Entry84){.page=-1};
  for(int i=0;i<4;i++){
-  const volatile u8*p=page84(i);
-  if(!header84(p)){checked85[i].status=0;continue;}
-  Entry84*e=entries84+read32(p+16);
+  if(!(view.mask&(1u<<i))){checked85[i].status=0;continue;}
+  const u8*p=view.h[i];
+  Entry84*e=scanned+read32(p+16);
   u32 seq=read32(p+12);
   Checked85 key=checkedPage85(p,0),*old=checked85+i;
   if(!old->status||old->hash!=key.hash||old->length!=key.length||old->format!=key.format){
    if(!backup){
-    if(!(backup=backup102())){restore84();return 0;}
-    p=page84(i);
+    if(!(backup=backup102())){redError=916;restore84();return 0;}
    }
-   int status=farmWire93(p,0);key.status=status?status:-2;*old=key;
+   const u8*snapshot=redStage(i,p,backup);
+   if(!snapshot){restore84();restoreState102();return 0;}
+   int status=farmWire93(snapshot,0);key.status=status?status:-2;*old=key;
   }
   if(old->status==-1)foreign90=1;
   if(old->status>0&&(e->page<0||newerSeq(seq,e->seq)))*e=(Entry84){i,seq,read32(p+20),read32(p+24)};
  }
  restore84();
- return !backup||restoreState102();
+ if(backup&&!restoreState102()){redError=916;return 0;}
+ for(int j=0;j<3;j++){pending91[j]=0;entries84[j]=scanned[j];}
+ return 1;
 }
 // A shared serial lets the boot menu pick the last commit even after a
 // SAVE AS to another slot. Compare with wraparound, as for duplicate pages.
@@ -239,12 +322,17 @@ static int newestSlot105(void){
    (slot<0||newerSeq(entries84[i].seq,entries84[slot].seq)))slot=i;
  return slot;
 }
-static int store84(int id){
+static int redStore(int id){
  foreign90=0;
- if((unsigned)id>=3||!valid(&state)||!scan84()||foreign90)return 0;
+ if((unsigned)id>=3||!valid(&state)){redError=903;return 0;}
+ if(!scan84()||foreign90)return 0;
  int used=0;
  for(int i=0;i<3;i++)if(entries84[i].page>=0)used|=1<<entries84[i].page;
- int page=0;while(used&(1<<page))page++;
+ // Prefer the opposite bank of the current generation, then any spare.
+ int previous=entries84[id].page;
+ int page=previous<0?0:previous^2;
+ if(used&(1<<page))page^=1;
+ if(used&(1<<page)){page=0;while(used&(1<<page))page++;}
  u32 seq=state.seq,hash=state.hash;
  int last=newestSlot105();
  state.seq=last<0?0:entries84[last].seq;seal();
@@ -253,7 +341,7 @@ static int store84(int id){
  if(n>HDR84&&n<=PAGE84){
   checked85[page].status=0;
   ok=program84(page,n);
- }
+ }else redError=914;
  restore84();
  if(!ok){state.seq=seq;state.hash=hash;return 0;}
  // program84 verified the entire page against the freshly encoded state.
@@ -261,23 +349,37 @@ static int store84(int id){
  entries84[id]=(Entry84){page,state.seq,N,F.cash};
  active84=id+1;return 1;
 }
+static int store84(int id){
+ redError=0;foreign90=0;
+#ifdef HOSTCHECK
+ return redStore(id);
+#else
+ RedRegs saved;
+ if(!redStart(&saved))return 0;
+ int ok=redStore(id);
+ restore84();redEnd(&saved);
+ return ok;
+#endif
+}
 static int recall84(int id){
  if((unsigned)id>=3)return 0;
  int match[4],count=0;
  u32 seq[4];
+ RedView view;if(!redScan(&view))return 0;
  for(int i=0;i<4;i++){
-  const volatile u8*p=page84(i);
-  if(read32(p+16)!=(u32)id||!header84(p))continue;
+  const u8*p=view.h[i];
+  if(!(view.mask&(1u<<i))||read32(p+16)!=(u32)id)continue;
   seq[i]=read32(p+12);match[count++]=i;
  }
  restore84();
  if(!count){entries84[id]=(Entry84){.page=-1};return 0;}
- int backup=backup102();if(!backup)return 0;
+ int backup=backup102();if(!backup){redError=916;return 0;}
  while(count){
   int k=0;
   for(int j=1;j<count;j++)if(newerSeq(seq[match[j]],seq[match[k]]))k=j;
   int pg=match[k];match[k]=match[--count];
-  const volatile u8*p=page84(pg);
+  const u8*p=redStage(pg,view.h[pg],backup);
+  if(!p){restore84();restoreState102();return 0;}
   int status=farmWire93(p,0);
   if(status==1){
    planeCount102=p[planeOffset102];
