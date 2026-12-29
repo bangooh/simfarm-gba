@@ -116,7 +116,8 @@ static int editCursor101(void){
  if(mode!=MAP||jet.screen)return 0;
  if(target)return 3;
  if(delivery==BUY_STORE101)return 4;
- if(delivery==7&&held54)return 5; // DOS closed hand while choosing a destination
+ // Hand-carried items and animals use separate selection states.
+ if((delivery==7&&held54)||holdingAnimal())return 5;
  if(delivery>=7)return 1;
  if(tool||blueprint||engineering||delivery)return 2;
  return 0;

@@ -43,6 +43,8 @@
 !/tests/checkbank103.py
 !/tests/crop97.c
 !/tests/edit101.c
+!/tests/trough.c
+!/tests/move.c
 !/tests/haz101.c
 !/tests/haz103.c
 !/tests/housetax103.c

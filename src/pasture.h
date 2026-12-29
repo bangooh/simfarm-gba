@@ -20,7 +20,8 @@ static int stationAt(int x,int y){
 static int stallTaken(int b,int j){
  if(D(b)[0]<68)return 0;
  int i=animalAt(D(b)[1]+j/3,D(b)[2]+j%3);
- return i>=0&&(AN(i).flags&4);
+ // Preset animals can occupy a stall before their first simulation step.
+ return i>=0;
 }
 static int nextHeading(void){
  unsigned v=H.random;
@@ -364,7 +365,10 @@ static void deliveryKey(int k,int d){
   }
   buy(b,j);return;
  }
- if(k&2){if(held54){held54=0;return;}mode=delivery<=4?CATALOG:EDITBAR;delivery=0;return;}
+ if(k&2){
+  if(held54||holdingAnimal()){held54=0;delivery=7;return;}
+  mode=delivery<=4?CATALOG:EDITBAR;delivery=0;return;
+ }
  seek(tx+!!(k&16)-!!(k&32),ty+d);
  if(delivery>=7){
   if(!(k&1))return;
@@ -380,7 +384,8 @@ static void deliveryKey(int k,int d){
    int car=vehicleHere(tx,ty,-1);if(car>=0){delivery=300+car;return;}
    int i=animalAt(tx,ty);if(i>=0&&!(AN(i).flags&4))delivery=i+8;else alert=12;
   }else if(walkable(tx,ty)){
-   AN(delivery-8).x=tx;AN(delivery-8).y=ty;delivery=7;sound=FX_PLOPITEM;
+   Animal*a=&AN(delivery-8);
+   a->x=tx;a->y=ty;a->flags&=~4;delivery=7;sound=FX_PLOPITEM;
   }
   return;
  }
@@ -408,13 +413,14 @@ static void deliveryView(void){
    text(0,y+1,"B:CANCEL A:DRIVE");return;
   }
   if(delivery==7){
-   int b=hitDepot(),s=stationAt(tx,ty);if(alert)text(0,y,msg[alert]);
+   int b=hitDepot(),s=stationAt(tx,ty),a=b<0?-1:animalAt(tx,ty);if(alert)text(0,y,msg[alert]);
    else if(held54>=501)text(0,y,item(24+LOT54(held54-501)));
    else if(held54>=401)text(0,y,"CHOOSE A DESTINATION.");
    else if(held54)text(0,y,item(bin54((held54-1)/12,(held54-1)%12)-1));
    else if((unsigned)(switchTile(tx*96+ty)-122)<4)text(0,y,"DITCH VALVE");
    else if((unsigned)(switchTile(tx*96+ty)-188)<4)text(0,y,"GATE");
    else if(s>=0)text(0,y,H.feeders[s].ytype&128?"HAY":"TROUGH");
+   else if(a>=0)text(0,y,label[17+AN(a).sp]);
    else if(b>=0){int id=bin54(b,cell54(b));text(0,y,id&&id<=41?item(id-1):"EMPTY");}
    else text(0,y,"MOVE");
    text(0,y+1,held54?"B:CANCEL A:PLACE":

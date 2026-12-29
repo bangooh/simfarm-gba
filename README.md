@@ -1,6 +1,6 @@
 [![Watch the SimFarm GBA 0.9.1 showcase on YouTube](https://i.ytimg.com/vi/z-iSwasPhq4/maxresdefault.jpg)](https://youtu.be/z-iSwasPhq4)
 
-# SimFarm GBA · 0.9.2
+# SimFarm GBA · 0.9.3
 
 [한국어 사용법](README.ko.md) · [External tools and notices](NOTICE.md)
 
@@ -8,11 +8,16 @@ Build a native Game Boy Advance cartridge image from your own English DOS copy o
 
 **Bring your own game ZIP or installation folder.** The repository excludes the DOS game, extracted assets, saves, prebuilt executables and finished ROMs.
 
-## Changes in 0.9.2
+## Changes in 0.9.3
 
-The new Flash driver targets the EZ-FLASH OMEGA Definitive Edition Rev. B. It checks for two consistent reads before writing, verifies the farm data before writing the header sector, and shows an error code if verification fails. You still have three farm slots.
+- MOVE now closes the hand when you pick up an animal. Press A to place it or B to cancel and keep using MOVE.
+- Moving a preset trough reveals the soil under it. You can reuse the spot once it is clear.
+- Barn stalls become available when cattle leave or are sold. You can also select animals inside a barn.
+- A machine can return to an empty bay that originally held that type in a preset barn.
 
-**Start a new farm with a fresh save file.** Earlier saves lack the completion marker used for small farms and may appear empty. Keep the previous ROM and its save together if you want to revisit an older farm. The new title screen shows `V 0.9.2`.
+**You can keep your 0.9.2 farm.** Back up the save, then copy it alongside the new ROM with the same base name, for example `SimFarm-0.9.3.sav`. Saves from 0.9.1 or earlier may appear empty. Keep those ROMs and saves together.
+
+The title screen shows `V 0.9.3`. This release keeps the three-slot Flash driver introduced in 0.9.2 for EZ-FLASH OMEGA Definitive Edition Rev. B.
 
 ## Save and gameplay notes
 
@@ -70,7 +75,7 @@ On macOS the host audio renderer uses Clang when available. You may need the App
 In the examples below, replace `python` with `.venv/bin/python` on macOS or Linux and `.\.venv\Scripts\python.exe` on Windows. Choose a new output name. The builder protects existing ROMs and matching `.sav` files.
 
 ~~~sh
-python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.2.gba"
+python build.py "Sim-Farm_DOS_EN.zip" -o "SimFarm-0.9.3.gba"
 ~~~
 
 If the game is in a folder or you keep the tools elsewhere, you can specify their paths directly.
@@ -97,10 +102,10 @@ The builder checks each required file by size and SHA-256. The supported English
 
 Use a single installation. Filenames are case-insensitive and the ZIP can have an enclosing folder. Extra files and personal saves are ignored. Modified or mixed installations fail validation. ZIPs must be unencrypted, stored or deflated and at most 32 MiB. Both input types have a limit of 8,192 entries.
 
-The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.2 reference of **12,053,308 bytes** and this SHA-256 digest.
+The builder generates data in a temporary folder and compiles the engine for ARM7TDMI. The default build writes a ROM only after it matches the 0.9.3 reference of **12,053,652 bytes** and this SHA-256 digest.
 
 ~~~text
-108d62c4a6eb09f81eaf8c750620423c9987408fbadf9a9b9bf5a659927f06cd
+fc221628112418bf71415946bbff0f9a32f7634291ca8e459c74fad0c4e2076d
 ~~~
 
 Use **128 KiB Flash**. On an EZ-FLASH OMEGA Definitive Edition Rev. B, try Mode A → SD Card → FLASH128 (manual) → Clean Boot. After saving, open **START → FILE → LOAD GAME** to check the farm. Wait for saving and cartridge backup to finish before powering off.
@@ -113,7 +118,7 @@ python -B -m unittest discover -s tests -v
 
 Set `SIMFARM_TEST_INPUT` to your own ZIP or game directory to enable the optional input integration test. The other tests use synthetic files. The `src/` directory contains the engine, linker script and asset converters. The top-level `dos_input.py` and `toolchain.py` validate game files and local tools.
 
-This is an unofficial project. Keep game data and generated files out of commits. The 0.9.2 reference build was tested on Linux x86-64 with Python 3.12.16, Pillow 11.3.0 and Zig 0.15.2. Native Windows and macOS builds and interactive GUI use remain unverified for this release.
+This is an unofficial project. Keep game data and generated files out of commits. The 0.9.3 was tested on Linux x86-64 with Python 3.12.16, Pillow 11.3.0 and Zig 0.15.2. Native Windows and macOS builds and interactive GUI use remain unverified for this release.
 
 
 ## Map and menu controls
@@ -159,7 +164,7 @@ BUY starts on Cow. Reopening keeps the selected item. LOAD CROP lists all 24 fil
 - Use START → SPEED to change the clock. In the edit toolbar, PLANT and SPRAY open their local choices. On the SCHEDULE timeline and in harvest mode, use left/right for one week and L/R for one month (four weeks). In the crop picker the D-pad selects crops and L/R moves by month. CROP and TOOL are previews. Press A on the drop or thermometer to overlay weekly rainfall or temperature on the calendar. Select the same icon again to hide the numbers. The cursor starts on the drop. Select a crop, tool or CUT with A, press down to enter the calendar, then press A on the desired week to apply. TODAY jumps to the current week immediately. From the timeline press up for the tools or down for TODAY. Press down from TODAY for CUT. Press B on the timeline to close the window. Use the D-pad to move, A to confirm and B to return to the timeline. CUT requires a future week.
 - BUY supports machinery on open ground or in a shed. Planes require an available airport. The shared equipment limit is 126. A on a parked plane opens service.
 - DISABLE blocks locusts. For the five other disasters, the first selection clears DISABLE and the next starts the event if allowed.
-- In EDIT, press B to select a tool. R cycles through STOP, SLOW, NORMAL, FAST and ULTRA. HAY and TROUGH stay active until cancelled. With MOVE, press A on a supply and A at its destination. B cancels the move. MOVE and VIEW toggle ditch valves with A. Use MOVE with an empty hand or GATE to toggle an installed fence gate. In Farm Expert, A on the farmer in a detail view plays the rooster sound. The ABOUT credits advance automatically.
+- In EDIT, press B to select a tool. R cycles through STOP, SLOW, NORMAL, FAST and ULTRA. HAY and TROUGH stay active until cancelled. With MOVE, press A on a supply or animal. The hand closes until you place it with A or cancel with B. A preset barn can take back the same type of machine in its original empty bay. MOVE and VIEW toggle ditch valves with A. Use MOVE with an empty hand or GATE to toggle an installed fence gate. In Farm Expert, A on the farmer in a detail view plays the rooster sound. The ABOUT credits advance automatically.
 - Set `SIMFARM_REPLAY_DOS=1` with `--qa` for additional replay tests. These compare isolated traffic, economic and scenario data. The long simulation checks repeatability on the port. Full DOS playthroughs, every random interaction and cartridge timing remain unverified.
 
 ## Playback and QA

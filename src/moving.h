@@ -36,7 +36,9 @@ static int moveCargo54(void){
   int s=stationAt(tx,ty);
   if(s>=0){held54=401+s;return 1;}
   if(b>=0){
-   if(j>=0&&canHandle54(b,j))held54=1+b*12+j;
+   int animal=animalAt(tx,ty);
+   if(animal>=0&&D(b)[0]>=68)delivery=8+animal;
+   else if(j>=0&&canHandle54(b,j))held54=1+b*12+j;
    else alert=13;
    return 1;
   }
@@ -55,6 +57,11 @@ static int moveCargo54(void){
   int k=held54-1,a=k/12,u=k%12,id=bin54(a,u)-1;
   if(b<0||!canHandle54(a,u)){alert=13;return 1;}
   int span=j>=0?space(b,j,id):0;
+  // A preset barn can start with single-cell machinery. MOVE may return
+  // the matching type to its original bay, never to an occupied or rebuilt
+  // stall. Keep BUY and the general storage rules unchanged.
+  if(!span&&j>=0&&id<4&&D(b)[0]>=68&&!customDepot(b)&&
+     INITIAL(b,j)==id+1&&freecell(b,j))span=1;
   if(!span){for(j=0;j<D(b)[3];j++)if((span=space(b,j,id)))break;}
   if(!span){alert=5;return 1;}
   int purchased88=BIN(a)[u];

@@ -130,14 +130,12 @@ for n in range(8):
 emit('unsigned char openLand[8][1152]',plats)
 emit('unsigned char worksPrice[8][5]',prices)
 # Derive the bare surface from the scenario's own uncovered soil samples.
-from collections import Counter
 bare=[]
 for n in range(8):
  raw=z.read(f'SimFarm/SCEN{n}.SSM')
  soil=raw[86728:132804:5]
  region=ids(n)
- ref=Counter(v-(soil[i]>>2) for i,v in enumerate(region) if 21<=v<=31)
- first=ref.most_common(1)[0][0]
+ first=soil_base(region,soil)
  cells=[(soil[i]>>2)&3 if 131<=v<=146 or 535<=v<=538 else 0 for i,v in enumerate(region)]
  for j,(x,y,w,h,_) in enumerate(fields[n]):
   for u in range(8):

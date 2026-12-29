@@ -85,7 +85,10 @@ for n in range(8):
  records=[]
  for j in range(24589,24589+70*99,70):
   if b[j] in range(66,70) and b[j+1]==0:
-   records.append([codes.index(k)+1 if k in codes else 0 for k in struct.unpack_from('<12H',b,j+34)])
+   # Livestock in a stall also has a live SSM animal record. Its position
+   # must follow the herd, never a second permanent item in the depot.
+   slots=struct.unpack_from('<12H',b,j+34)
+   records.append([codes.index(k)+1 if k in codes and not 160<=k<=163 else 0 for k in slots])
  contents.append(records)
 emit('unsigned char contents[8][24][12]',contents)
 def detail(i):
